@@ -700,6 +700,7 @@
       "dependencies": [
         "npm:@biomejs/biome@^1.9.4",
         "npm:@sveltejs/adapter-auto@4",
+        "npm:@sveltejs/adapter-cloudflare@^5.0.3",
         "npm:@sveltejs/kit@^2.16.0",
         "npm:@sveltejs/vite-plugin-svelte@5",
         "npm:@tailwindcss/vite@4",
