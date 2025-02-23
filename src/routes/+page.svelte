@@ -47,7 +47,7 @@ const MY_TIME_PRETTY = Intl.DateTimeFormat('en-US', {
             <h3><b>Other small projects</b></h3>
             <ul>
                 <li>2024 custom "wordle" for my girlfriend</li>
-                <li>2023 Python project that renders aesthethic iMessage text-bubbles</li>
+                <li>2023 Python project that renders aesthetic iMessage text-bubbles</li>
                 <li>2023 "Hexle" A wordle guess the color game.</li>
                 <li>2021 "Skinatar" a "bitzel pfp" styled avatar generator.</li>
                 <li>+ many other silly endeavors</li>
