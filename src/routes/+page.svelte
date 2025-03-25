@@ -78,7 +78,7 @@ clearInterval(interval);
 
 
         <div class="text-xl font-semibold mb-6">
-            LISTEN UP, EVERYONE. I KNOW YOU'VE ALL SEEN IT, YOU'VE ALL FELT IT, and let me tell you, it's a DISASTER. A <span class="text-blue-600 font-bold">502 ERROR</span>. That’s right, a <span class="text-blue-600 font-bold">502 BAD GATEWAY</span>. You can’t load anything. NOTHING. It’s like the server is looking you straight in the face and saying, “NOPE, NOT TODAY.” Pathetic, folks, truly pathetic. This server? TOTAL failure. I’ve been refreshing this thing for HOURS. HOURS. And I get NOTHING but 502. SAD! But guess what? We're gonna fix it. BIGLY.
+            LISTEN UP, EVERYONE. I KNOW YOU'VE ALL SEEN IT, YOU'VE ALL FELT IT, and let me tell you, it's a DISASTER. A <span class="text-blue-600 font-bold">502 ERROR</span>. That’s right, a <span class="text-blue-600 font-bold">502 BAD GATEWAY</span>. You can’t load anything. NOTHING. Pathetic, folks, truly pathetic. This server? TOTAL failure. I’ve been refreshing this thing for HOURS. HOURS. And I get NOTHING but 502. SAD! But guess what? We're gonna fix it.
         </div>
     
         <div class="text-xl font-semibold mb-6">
@@ -91,7 +91,7 @@ clearInterval(interval);
 
     
         <div class="text-xl font-semibold mb-6">
-            And let me tell you something, we’re not just refreshing for fun. We’re refreshing for <span class="text-blue-600 font-bold">JUSTICE</span>. We’re going to MAKE THIS SERVER PAY. Pay for every 502 error we’ve ever gotten. And when it finally loads? Well, it’s gonna be the best moment. The most beautiful victory you’ve ever seen. The server will be crying. “Why didn’t we fix this earlier?” Well, they didn’t. And now we’re HERE. We’re taking over, folks.
+            We’re not just refreshing for fun. We’re refreshing for <span class="text-blue-600 font-bold">JUSTICE</span>. We’re going to MAKE THIS SERVER PAY. Pay for every 502 error we’ve ever gotten. And when it finally loads? Well, it’s gonna be the best moment. The most beautiful victory you’ve ever seen. The server will be crying. “Why didn’t we fix this earlier?” Well, they didn’t. And now we’re HERE. We’re taking over, folks.
         </div>
     
         <div class="text-xl font-semibold mb-6">
