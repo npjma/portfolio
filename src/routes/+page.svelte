@@ -21,7 +21,7 @@ let timeDifferenceInMinutes = 0; // Time difference in minutes
 
 // Set the start time to 2:30 AM MT on the same date as current time
 let startTime = new Date(); // Start time: 2:30 AM MT
-startTime.setUTCHours(8, 40, 0, 0); // 2:30 AM MT is 8:30 AM UTC
+startTime.setUTCHours(9, 40, 0, 0); // 2:30 AM MT is 8:30 AM UTC
 
 timeDifferenceInMinutes = Math.floor((currentTime - startTime) / (1000 * 60));
 
@@ -60,22 +60,21 @@ clearInterval(interval);
     <title>ImaDoofus</title>
 </svelte:head>
   
-<header class="bg-red-500 px-6 py-2.5 rounded-lg">
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+<header class="bg-red-500 py-2.5 rounded-">
+    <div class="gap-x-4 gap-y-2">
         <h1 class="font-semibold">ARE YOU HERE FROM "You can Change the Pixels on this Thumbnail." ?</h1>
         <enhanced:img src="/static/protest.png" alt="current" class="w-auto" />
         <enhanced:img src="/static/502.png" alt="502 error" class="w-auto" />
         <h1 class="text-4xl font-extrabold mb-8">502 ERROR REVOLUTION – THIS IS GOING TO BE A HUGE WIN, FOLKS</h1>
-
-        <p class="text-2xl">
-            The revolution has started, and it's growing fast. 
-        </p>
         
-        <button on:click={joinRevolution} class="bg-blue-500 text-white py-2 px-4 rounded-lg hover:bg-blue-600 transition mb-6">
-            JOIN THE 502 REVOLUTION
-        </button>
-        <p class="font-bold text-2xl"><span class="text-blue-600">{count}</span> people have already joined.</p>
+        <div>
+            <button on:click={joinRevolution} class="bg-blue-500 text-white py-2 px-4 rounded-lg hover:bg-blue-600 transition mb-6">
+                JOIN THE 502 PROTEST
+            </button>
+            <p class="font-bold text-2xl"><span class="text-blue-600">{count}</span> people have already joined.</p>
+        </div>
 
+        <h2>FIGHT THE COMMON ENEMY: 502 ERRORS</h2>
 
         <div class="text-xl font-semibold mb-6">
             LISTEN UP, EVERYONE. I KNOW YOU'VE ALL SEEN IT, YOU'VE ALL FELT IT, and let me tell you, it's a DISASTER. A <span class="text-blue-600 font-bold">502 ERROR</span>. That’s right, a <span class="text-blue-600 font-bold">502 BAD GATEWAY</span>. You can’t load anything. NOTHING. Pathetic, folks, truly pathetic. This server? TOTAL failure. I’ve been refreshing this thing for HOURS. HOURS. And I get NOTHING but 502. SAD! But guess what? We're gonna fix it.
@@ -111,7 +110,8 @@ clearInterval(interval);
         </div>
     </div>
     <enhanced:img src="/static/protest.png" alt="current" class="w-auto" />
-    <enhanced:img src="/static/502.png" alt="502 error" class="w-auto" />
+    <enhanced:img src="/static/most_white.png" alt="qr code" class="" width=500 style="image-rendering: pixelated;" /> 
+
 </header>
 
 <header>
