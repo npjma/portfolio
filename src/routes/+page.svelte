@@ -22,12 +22,45 @@ const MY_TIME_PRETTY = Intl.DateTimeFormat('en-US', {
   
 <header class="bg-red-500 px-6 py-2.5 rounded-lg">
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h1 class="font-semibold">Are you from "You can Change the Pixels on this Thumbnail." ?</h1>
-        <p class="">
-            Let's find something to draw, what should it be? 
-        </p>
+        <h1 class="font-semibold">ARE YOU HERE FROM "You can Change the Pixels on this Thumbnail." ?</h1>
+        <enhanced:img src="/static/protest.png" alt="current" class="w-auto" />
+        <enhanced:img src="/static/502.png" alt="502 error" class="w-auto" />
+        <h1 class="text-4xl font-extrabold mb-8">502 ERROR REVOLUTION – THIS IS GOING TO BE A HUGE WIN, FOLKS</h1>
+
+        <div class="text-xl font-semibold mb-6">
+            LISTEN UP, EVERYONE. I KNOW YOU'VE ALL SEEN IT, YOU'VE ALL FELT IT, and let me tell you, it's a DISASTER. A <span class="text-blue-600 font-bold">502 ERROR</span>. That’s right, a <span class="text-blue-600 font-bold">502 BAD GATEWAY</span>. You can’t load anything. NOTHING. It’s like the server is looking you straight in the face and saying, “NOPE, NOT TODAY.” Pathetic, folks, truly pathetic. This server? TOTAL failure. I’ve been refreshing this thing for HOURS. HOURS. And I get NOTHING but 502. SAD! But guess what? We're gonna fix it. BIGLY.
+        </div>
+    
+        <div class="text-xl font-semibold mb-6">
+            Here’s the deal: I’m calling for a <span class="text-blue-600 font-bold">502 ERROR REVOLUTION</span>. And believe me, folks, this is going to be the <span class="text-blue-600 font-bold">BIGGEST</span> protest you’ve ever seen. We’re going to take the pixel grid, and we’re going to <span class="text-blue-600 font-bold">DRAW THE BIGGEST 502</span>. That’s right—<span class="text-blue-600 font-bold">BIGGEST. EVER.</span> HUGE. People are going to be talking about this 502. They won’t be able to escape it. EVERYONE will know what we did.
+        </div>
+    
+        <div class="text-xl font-semibold mb-6">
+            I’m talking about a <span class="text-blue-600 font-bold">502</span> so massive, so BEAUTIFUL, that the server won’t be able to hide from it. When they look at that, they’ll know—we’re in charge now. This protest? IT'S GONNA BE <span class="text-blue-600 font-bold">YUGE</span>. You won’t believe how big this 502 is gonna be. Trust me. People are already talking about it. They’re saying it’s going to be the best 502 in the history of the internet.
+        </div>
+    
+        <div class="text-xl font-semibold mb-6">
+            And let me tell you something, we’re not just refreshing for fun. We’re refreshing for <span class="text-blue-600 font-bold">JUSTICE</span>. We’re going to MAKE THIS SERVER PAY. Pay for every 502 error we’ve ever gotten. And when it finally loads? Well, it’s gonna be the best moment. The most beautiful victory you’ve ever seen. The server will be crying. “Why didn’t we fix this earlier?” Well, they didn’t. And now we’re HERE. We’re taking over, folks.
+        </div>
+    
+        <div class="text-xl font-semibold mb-6">
+            Here’s what I want you to do: open up that pixel grid. DRAW THE BIGGEST 502. MAKE IT <span class="text-blue-600 font-bold">YUGE</span>. Make it <span class="text-blue-600 font-bold">HUGE</span>. I want this thing so big that the server can’t ignore it. <span class="text-blue-600 font-bold text-4xl">502 BAD GATEWAY</span>? More like <span class="text-blue-600 font-bold text-4xl">502 VICTORY GATEWAY</span>. We’re taking this server DOWN.
+        </div>
+    
+        <div class="text-xl font-semibold mb-6">
+            SPREAD THIS EVERYWHERE. GET THE WORD OUT. The 502 ERROR REVOLUTION is coming, and it’s going to be <span class="text-blue-600 font-bold">HUUUUGE</span>.
+        </div>
+    
+        <div class="text-4xl font-bold text-green-600 mb-6">
+            #502ERRORREVOLUTION
+        </div>
+    
+        <div class="text-xl font-semibold mb-6">
+            <span class="text-blue-600 font-bold">DRAW THE 502</span>. MAKE IT <span class="text-blue-600 font-bold">YUGE</span>. LET 'EM KNOW.
+        </div>
     </div>
-    <enhanced:img src="/static/current.png" alt="current" class="w-auto" />
+    <enhanced:img src="/static/protest.png" alt="current" class="w-auto" />
+    <enhanced:img src="/static/502.png" alt="502 error" class="w-auto" />
 </header>
 
 <header>
