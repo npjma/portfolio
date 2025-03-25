@@ -13,12 +13,23 @@ const MY_TIME_PRETTY = Intl.DateTimeFormat('en-US', {
     timeZone: 'America/Denver',
     hour: 'numeric',
 }).format(new Date());
+
 </script>
 
 <svelte:head>
     <title>ImaDoofus</title>
 </svelte:head>
   
+<header class="bg-red-500 px-6 py-2.5 rounded-lg">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h1 class="font-semibold">Are you from "You can Change the Pixels on this Thumbnail." ?</h1>
+        <p class="">
+            Let's find something to draw, what should it be? 
+        </p>
+    </div>
+    <enhanced:img src="/static/current.png" alt="current" class="w-auto" />
+</header>
+
 <header>
     <h1>Hi! I'm Roman.</h1>
     <p>I hope you're doing well. My name is Roman (nickname: <i>doofus</i>), I am an 18 year-old developer from the U.S.</p>
