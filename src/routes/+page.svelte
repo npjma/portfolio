@@ -7,12 +7,52 @@
 // hljs.registerLanguage('javascript', javascript);
 // hljs.highlightAll();
 // });
-
+import { onDestroy, onMount } from 'svelte';
 
 const MY_TIME_PRETTY = Intl.DateTimeFormat('en-US', {
     timeZone: 'America/Denver',
     hour: 'numeric',
 }).format(new Date());
+
+let count = 52; // Initial count
+let interval;
+let currentTime = new Date(); // Current time
+let timeDifferenceInMinutes = 0; // Time difference in minutes
+
+// Set the start time to 2:30 AM MT on the same date as current time
+let startTime = new Date(); // Start time: 2:30 AM MT
+startTime.setUTCHours(8, 40, 0, 0); // 2:30 AM MT is 8:30 AM UTC
+
+timeDifferenceInMinutes = Math.floor((currentTime - startTime) / (1000 * 60));
+
+let hasJoined = false;
+function joinRevolution() {
+    if (!hasJoined) {
+        count += 1; // Increment count when the button is clicked
+        hasJoined = true; // Prevent further increments
+    }
+}
+// Function to calculate the count based on the time difference
+const updateCount = () => {
+    console.log(timeDifferenceInMinutes)
+    count = (timeDifferenceInMinutes * 3); // Increase count by 3 people per minute
+};
+
+// Update count every minute
+const startCounting = () => {
+interval = setInterval(() => {
+    updateCount();
+}, 60000); // Update every 1 minute
+};
+
+onMount(() => {
+    updateCount();
+    startCounting();
+});
+
+onDestroy(() => {
+clearInterval(interval);
+});
 
 </script>
 
@@ -27,6 +67,16 @@ const MY_TIME_PRETTY = Intl.DateTimeFormat('en-US', {
         <enhanced:img src="/static/502.png" alt="502 error" class="w-auto" />
         <h1 class="text-4xl font-extrabold mb-8">502 ERROR REVOLUTION – THIS IS GOING TO BE A HUGE WIN, FOLKS</h1>
 
+        <p class="text-2xl">
+            The revolution has started, and it's growing fast. 
+        </p>
+        
+        <button on:click={joinRevolution} class="bg-blue-500 text-white py-2 px-4 rounded-lg hover:bg-blue-600 transition mb-6">
+            JOIN THE 502 REVOLUTION
+        </button>
+        <p class="font-bold text-2xl"><span class="text-blue-600">{count}</span> people have already joined.</p>
+
+
         <div class="text-xl font-semibold mb-6">
             LISTEN UP, EVERYONE. I KNOW YOU'VE ALL SEEN IT, YOU'VE ALL FELT IT, and let me tell you, it's a DISASTER. A <span class="text-blue-600 font-bold">502 ERROR</span>. That’s right, a <span class="text-blue-600 font-bold">502 BAD GATEWAY</span>. You can’t load anything. NOTHING. It’s like the server is looking you straight in the face and saying, “NOPE, NOT TODAY.” Pathetic, folks, truly pathetic. This server? TOTAL failure. I’ve been refreshing this thing for HOURS. HOURS. And I get NOTHING but 502. SAD! But guess what? We're gonna fix it. BIGLY.
         </div>
@@ -38,6 +88,7 @@ const MY_TIME_PRETTY = Intl.DateTimeFormat('en-US', {
         <div class="text-xl font-semibold mb-6">
             I’m talking about a <span class="text-blue-600 font-bold">502</span> so massive, so BEAUTIFUL, that the server won’t be able to hide from it. When they look at that, they’ll know—we’re in charge now. This protest? IT'S GONNA BE <span class="text-blue-600 font-bold">YUGE</span>. You won’t believe how big this 502 is gonna be. Trust me. People are already talking about it. They’re saying it’s going to be the best 502 in the history of the internet.
         </div>
+
     
         <div class="text-xl font-semibold mb-6">
             And let me tell you something, we’re not just refreshing for fun. We’re refreshing for <span class="text-blue-600 font-bold">JUSTICE</span>. We’re going to MAKE THIS SERVER PAY. Pay for every 502 error we’ve ever gotten. And when it finally loads? Well, it’s gonna be the best moment. The most beautiful victory you’ve ever seen. The server will be crying. “Why didn’t we fix this earlier?” Well, they didn’t. And now we’re HERE. We’re taking over, folks.
