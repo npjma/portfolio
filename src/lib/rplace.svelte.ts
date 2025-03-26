@@ -101,7 +101,6 @@ export function placePixel(x: number, y: number, color: number) {
     buf[2] = color;
     ws.send(buf);
     cooldownTimer.set(COOLDOWN);
-    echo(`You placed a pixel at (${x}, ${y})`);
   }
 }
 
