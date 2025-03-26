@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { processChatMessage, chatHistory } from "./chat";
+    import { processChatMessage, chatHistory, connect } from "./chat";
     import { thumbnailStatus } from "./rplace.svelte.ts";
 
     let input = "";
@@ -8,6 +8,7 @@
   
     onMount(() => {
       inputRef.focus();
+connect();
     });
   
     function handleInput(event) {
