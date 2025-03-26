@@ -131,19 +131,20 @@ function onPixelReceived(x: number, y: number, color: number) {
 }
 
 export function placePixel(x: number, y: number, color: number) {
-  if (ws) {
-    const buf = new Uint16Array(3);
-    buf[0] = x;
-    buf[1] = y;
-    buf[2] = color;
-    ws.send(buf);
-    cooldownTimer.set(COOLDOWN);
-    lastPlaceTime.set(Date.now());
-    if (navigator?.vibrate) {
-        navigator.vibrate(30);
-        setTimeout(() => navigator.vibrate(50), COOLDOWN);
+    if (Date.now() - get(lastPlaceTime) < COOLDOWN) return;
+    if (ws) {
+        const buf = new Uint16Array(3);
+        buf[0] = x;
+        buf[1] = y;
+        buf[2] = color;
+        ws.send(buf);
+        cooldownTimer.set(COOLDOWN);
+        lastPlaceTime.set(Date.now());
+        if (navigator?.vibrate) {
+            navigator.vibrate(30);
+            setTimeout(() => navigator.vibrate(50), COOLDOWN);
+        }
     }
-  }
 }
 
 setInterval(() => {
