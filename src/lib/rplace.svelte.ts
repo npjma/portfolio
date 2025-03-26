@@ -9,7 +9,7 @@ export const THUMBNAIL_WIDTH = 96;
 export const THUMBNAIL_HEIGHT = 54;
 export const thumbnailStatus = writable<string>();
 
-export let isConnected = writable<boolean>(false);
+export const isConnected = writable<boolean>(false);
 
 const thumbnail: Pixel[] = [];
 export const onPixelUpdate = writable<(pixel: Pixel) => void>();

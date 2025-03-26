@@ -1,7 +1,7 @@
 import { writable } from "svelte/store";
 
 export const username = writable<string>("");
-export const chatHistory = writable<string[]>(["Welcome to 502 Team chat! Type '/help' for a list of commands."]);
+export const chatHistory = writable<string[]>(["Welcome to 502 Team chat! Type '/help' for a list of commands. Do '/join' to chat with team members."]);
 
 export function processChatMessage(chatMessage: string) {
     if (chatMessage.startsWith('/')) {
