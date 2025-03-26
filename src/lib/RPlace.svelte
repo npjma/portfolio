@@ -4,9 +4,9 @@
     THUMBNAIL_WIDTH,
     THUMBNAIL_HEIGHT,
     onPixelUpdate,
-    isConnected as $isConnected,
+    isConnected,
     placePixel,
-    cooldownTimer as $cooldownTimer,
+    cooldownTimer,
     type Pixel
   } from './rplace.svelte.ts';
   import { username as $username } from "./chat.js";
