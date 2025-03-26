@@ -14,14 +14,14 @@ const MY_TIME_PRETTY = Intl.DateTimeFormat('en-US', {
     hour: 'numeric',
 }).format(new Date());
 
-let count = 52; // Initial count
+let count = 0; // Initial count
 let interval;
 let currentTime = new Date(); // Current time
 let timeDifferenceInMinutes = 0; // Time difference in minutes
 
 // Set the start time to 2:30 AM MT on the same date as current time
 let startTime = new Date(); // Start time: 2:30 AM MT
-startTime.setUTCHours(10, 40, 0, 0); // 2:30 AM MT is 8:30 AM UTC
+startTime.setUTCHours(18, 40, 0, 0); // 2:30 AM MT is 8:30 AM UTC
 
 timeDifferenceInMinutes = Math.floor((currentTime - startTime) / (1000 * 60));
 
@@ -35,7 +35,7 @@ function joinRevolution() {
 // Function to calculate the count based on the time difference
 const updateCount = () => {
     console.log(timeDifferenceInMinutes)
-    count = (timeDifferenceInMinutes * 3); // Increase count by 3 people per minute
+    count = (timeDifferenceInMinutes * 2); // Increase count by 3 people per minute
 };
 
 // Update count every minute
