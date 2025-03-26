@@ -1,6 +1,6 @@
 <script lang="ts">
 import { onMount } from "svelte";
-import { THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT, onPixelUpdate, isConnected, placePixel, type Pixel } from './rplace';
+import { THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT, onPixelUpdate, isConnected, placePixel, cooldownTimer, type Pixel } from './rplace.svelte.ts';
 
 const COLORS = [
   0xFFFFFF, // White
@@ -27,6 +27,8 @@ let ctx: CanvasRenderingContext2D | null = null;
 let overlayCanvas: HTMLCanvasElement;
 let overlayCtx: CanvasRenderingContext2D | null = null;
 
+let colorSelection = $state(0);
+
 function renderOverlay() {
     requestAnimationFrame(renderOverlay);
 
@@ -34,16 +36,14 @@ function renderOverlay() {
     
     overlayCtx.clearRect(0, 0, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT);
 
-    if (!isConnected()) {
-        overlayCtx.fillStyle = 'rgba(0, 0, 0, 0.2)'; // Semi-transparent black
-        overlayCtx.fillRect(0, 0, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT);
-        overlayCtx.font = '12px Arial';
-        overlayCtx.fillStyle = 'black'; // Text color
-        overlayCtx.fillText('Not Connected', 10, 30); // Overlay text
+    if (!$isConnected) {
+        // overlayCtx.fillStyle = 'rgba(0, 0, 0, 0.2)'; // Semi-transparent black
+        // overlayCtx.fillRect(0, 0, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT);
+        // overlayCtx.font = '12px Arial';
+        // overlayCtx.fillStyle = 'black'; // Text color
+        // overlayCtx.fillText('Not Connected', 10, 30); // Overlay text
         return;
     }
-
-    overlayCtx.fillStyle = 'rgba(255, 255, 255, 0.1)'; // Semi-transparent white
 }
 
 onMount(() => {
@@ -59,7 +59,7 @@ onMount(() => {
         }
     }
 
-    $onPixelUpdate = drawPixel;
+    onPixelUpdate.set(drawPixel);
 });
 
 function drawPixel(pixel: Pixel) {
@@ -98,11 +98,31 @@ function handleClick(event) {
         return;
     }
     
-    placePixel(x, y, 6);
+    placePixel(x, y, colorSelection);
 }
 </script>
 
-<div class="relative w-full h-full">
-    <canvas bind:this={canvas} class="w-full" width={THUMBNAIL_WIDTH} height={THUMBNAIL_HEIGHT} style="image-rendering: pixelated;"></canvas>
-    <canvas onmousemove={handleMouseMove} onclick={handleClick} bind:this={overlayCanvas} class="absolute top-0 left-0 w-full" width={THUMBNAIL_WIDTH} height={THUMBNAIL_HEIGHT} style="image-rendering: pixelated;"></canvas>
+<div class="w-full flex flex-col items-center justify-center gap-2">
+    <div class="flex w-full gap-2">
+        {#each COLORS as color, index}
+            <button onclick={() => colorSelection = index} role="radio" aria-checked={colorSelection === index} class="flex-grow w-full aspect-square aria-checked:border-white border-2 border-gray-600"
+                 style="background-color: #{color.toString(16).padStart(6, '0')};" aria-label="Select color {index} {color.toString(16).padStart(6, '0')}" title="Select color" disabled={colorSelection === index}></button>
+        {/each}
+    </div>
+    <div class="relative w-full border-gray-600 border-2">
+        <canvas bind:this={canvas} class="w-full" width={THUMBNAIL_WIDTH} height={THUMBNAIL_HEIGHT} style="image-rendering: pixelated;"></canvas>
+        <canvas onmousemove={handleMouseMove} onclick={handleClick} bind:this={overlayCanvas} class="absolute top-0 left-0 w-full" width={THUMBNAIL_WIDTH} height={THUMBNAIL_HEIGHT} style="image-rendering: pixelated;"></canvas>
+
+        {#if $cooldownTimer > 0}
+            <div class="absolute top-0 left-0 font-bold text-white p-2 select-none z-10">
+                <p class="text-4xl">Cooldown {Math.floor($cooldownTimer / 100) / 10}s</p>
+            </div>
+        {/if}
+        {#if !$isConnected}
+            <div class="absolute top-0 left-0 w-full h-full bg-black opacity-50 flex flex-col items-center justify-center text-white select-none">
+                <p class="text-6xl font-bold">Disconnected</p>
+                <p>See connection status.</p>
+            </div>
+        {/if}
+    </div>
 </div>

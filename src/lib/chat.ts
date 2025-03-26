@@ -1,8 +1,7 @@
-import { get, writable } from "svelte/store";
+import { writable } from "svelte/store";
 
 export const username = writable<string>("");
-export const chatStatus = writable<string>();
-export const chatHistory = writable<string[]>([]);
+export const chatHistory = writable<string[]>(["Welcome to 502 Team chat! Type '/help' for a list of commands."]);
 
 export function processChatMessage(chatMessage: string) {
     if (chatMessage.startsWith('/')) {
@@ -18,9 +17,18 @@ function processCommand(commandText: string) {
     let response: string[] = [];
 
     if (command === '/help') {
-        response = ["Available commands:", "/help - Show this help message", "/clear - Clear chat history", "/username [newName] - Change your username"];
-    }
-    else if (command === '/clear') {
+        response = ["Available commands:", "/help - Show this help message", "/clear - Clear chat history", "/username [newName] - Change your username", "/join - Connect to chat server", "/leave - Disconnect from chat server"];
+    } else if (command === '/join') {
+        response = ["Connecting to chat server..."];
+        connect();
+    } else if (command === '/leave') {
+        if (ws && ws.readyState === WebSocket.OPEN) {
+            ws.close();
+            response = ["Disconnected from chat server."];
+        } else {
+            response = ["You are not connected to the chat server. Type '/join' to connect."];
+        }
+    } else if (command === '/clear') {
         chatHistory.set([]);
         response = ["Chat history cleared."];
     }
@@ -48,7 +56,7 @@ function isConnectedToChat() {
 }
 
 function sendChat(message: string) {
-    if (!ws || !isConnectedToChat()) return;
+    if (!ws || !isConnectedToChat()) return notConnected();
     ws.send(JSON.stringify({ type: "chat_message", message }));
 }
 
@@ -57,8 +65,12 @@ function receiveChat(username: string, message: string) {
 }
 
 function changeName(username: string) {
-    if (!ws || !isConnectedToChat()) return;
+    if (!ws || !isConnectedToChat()) return notConnected();
     ws.send(JSON.stringify({ type: "change_username", username }));
+}
+
+function notConnected() {
+    echo("You are not connected to the chat server. Type '/join' to connect.");
 }
 
 function receiveUsernameChange(newUsername: string) {
@@ -73,11 +85,7 @@ let ws: WebSocket | null = null;
 
 function connect() {
     ws = new WebSocket(WS_URL);
-    ws.onopen = () => {
-        chatStatus.set("Connected to chat server.");
-    };
     ws.onclose = () => {
-        chatStatus.set("Disconnected from chat server.");
         ws = null;
     };
     ws.onmessage = (data) => {
@@ -89,12 +97,3 @@ function connect() {
         else if (message.type === "change_username") receiveUsernameChange(message.username);
     };
 }
-
-setInterval(() => {
-    if (!isConnectedToChat()) {
-        chatStatus.set("Connecting to chat server...");
-        connect();
-    }
-}, 1000 * 10);
-
-connect();

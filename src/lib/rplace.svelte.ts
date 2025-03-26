@@ -4,9 +4,12 @@ import { echo, username } from "./chat";
 const WS_URL = "wss://ytdraws.onrender.com";
 const COOLDOWN = 2500;
 
+export const cooldownTimer = writable<number>(COOLDOWN);
 export const THUMBNAIL_WIDTH = 96;
 export const THUMBNAIL_HEIGHT = 54;
 export const thumbnailStatus = writable<string>();
+
+export let isConnected = writable<boolean>(false);
 
 const thumbnail: Pixel[] = [];
 export const onPixelUpdate = writable<(pixel: Pixel) => void>();
@@ -28,6 +31,7 @@ function connect() {
         const message = new Uint16Array(data.data);
         const isThumbnail = message.byteLength > 6;
         if (isThumbnail) {
+            echo("Thumbnail received");
             decodeThumbnail(message);
         } else {
             const [x, y, color] = message;
@@ -38,10 +42,12 @@ function connect() {
     ws.onclose = () => {
         thumbnailStatus.set("Disconnected from thumbnail server.");
         ws = null;
+        isConnected.set(false);
     }
     
     ws.onopen = () => {
         thumbnailStatus.set("Connected to thumbnail server.");
+        isConnected.set(true);
     }
 }
 
@@ -57,7 +63,6 @@ function decodeThumbnail(message: Uint16Array) {
         }
     }
 
-    echo("Thumbnail received");
     if (doOnce) {
         doOnce = false;
         shuffleThumbnail();
@@ -95,19 +100,20 @@ export function placePixel(x: number, y: number, color: number) {
     buf[1] = y;
     buf[2] = color;
     ws.send(buf);
+    cooldownTimer.set(COOLDOWN);
     echo(`You placed a pixel at (${x}, ${y})`);
   }
 }
 
-export function isConnected() {
-  return ws && ws.readyState === WebSocket.OPEN;
-}
-
 setInterval(() => {
-    if (!isConnected()) {
+    if (!get(isConnected)) {
         thumbnailStatus.set("Connecting to thumbnail server...");
         connect();
     }
 }, 1000 * 20);
 
 connect();
+
+setInterval(() => {
+    if (get(cooldownTimer) > 0) cooldownTimer.update(n => n - 1000 / 20);
+}, 1000 / 20);

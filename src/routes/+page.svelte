@@ -12,7 +12,7 @@ const MY_TIME_PRETTY = Intl.DateTimeFormat('en-US', {
     <title>ImaDoofus</title>
 </svelte:head>
 
-<header class="">
+<header class="mx-4">
     <h1>502 TEAM</h1>
     <h2>THIS IS GOING TO BE A HUGE WIN, FOLKS</h2>
     <p>The YouTube thumbnail website has been giving 502 errors. So I (imadoof.us) made a new site that won't kick you, if you use this site you will automatically contribute to the url in the bottom left of the thumbnail.</p>
@@ -43,7 +43,7 @@ const MY_TIME_PRETTY = Intl.DateTimeFormat('en-US', {
     </details>
 </header>
 
-<div class="flex flex-col-reverse md:flex-row gap-4 md:px-8 h-screen">
+<div class="flex flex-col-reverse md:flex-row gap-2 md:gap-4 md:px-4">
     <Console />
     <RPlace />
 </div>
