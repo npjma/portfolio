@@ -108,7 +108,7 @@ const WS_URL = "https://ws.imadoof.us/ws";
 
 let ws: WebSocket | null = null;
 
-function connect() {
+export function connect() {
     ws = new WebSocket(WS_URL);
     ws.onclose = () => {
         ws = null;
@@ -122,5 +122,3 @@ function connect() {
         else if (message.type === "change_username") receiveUsernameChange(message.username);
     };
 }
-
-connect();
