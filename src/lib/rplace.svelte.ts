@@ -106,7 +106,7 @@ export function placePixel(x: number, y: number, color: number) {
 }
 
 setInterval(() => {
-    if (!get(isConnected) || !ws || ws.readyState !== WebSocket.OPEN) {
+    if (!get(isConnected)) {
         thumbnailStatus.set("Connecting to thumbnail server...");
         connect();
     }
