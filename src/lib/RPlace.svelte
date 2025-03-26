@@ -1,0 +1,94 @@
+<script lang="ts">
+import { onMount } from "svelte";
+import { THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT, onPixelUpdate, isConnected, placePixel, type Pixel } from './rplace';
+
+const COLORS = [
+  0xFFFFFF, // White
+  0xE4E4E4, // Light Gray
+  0x888888, // Gray
+  0x222222, // Black
+  0xFFA7D1, // Pink
+  0xE50000, // Red
+  0xE59500, // Orange
+  0xA06A42, // Brown
+  0xE5D900, // Yellow
+  0x94E044, // Olive
+  0x02BE01, // Green
+  0x00D3DD, // Cyan
+  0x0083C7, // Light Blue
+  0x0000EA, // Blue
+  0xCF6EE4, // Light Purple
+  0x820080, // Magenta
+]
+
+let canvas: HTMLCanvasElement;
+let ctx: CanvasRenderingContext2D | null = null;
+
+let overlayCanvas: HTMLCanvasElement;
+let overlayCtx: CanvasRenderingContext2D | null = null;
+
+function renderOverlay() {
+    if (!overlayCtx) return;
+
+    overlayCtx.clearRect(0, 0, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT);
+
+    if (!isConnected()) {
+        overlayCtx.fillStyle = 'rgba(0, 0, 0, 0.2)'; // Semi-transparent black
+        overlayCtx.fillRect(0, 0, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT);
+        overlayCtx.font = '12px Arial';
+        overlayCtx.fillStyle = 'black'; // Text color
+        overlayCtx.fillText('Not Connected', 10, 30); // Overlay text
+        return;
+    }
+
+    overlayCtx.fillStyle = 'rgba(255, 255, 255, 0.1)'; // Semi-transparent white
+}
+
+onMount(() => {
+    ctx = canvas.getContext('2d');
+    overlayCtx = overlayCanvas.getContext('2d');
+    if (!ctx || !overlayCtx) return;
+
+    renderOverlay();
+
+    for (let x = 0; x < THUMBNAIL_WIDTH; x++) {
+        for (let y = 0; y < THUMBNAIL_HEIGHT; y++) {
+            drawPixel({ x, y, color: 0, lastUpdated: Date.now() }); // Initialize with white (0xFFFFFF)
+        }
+    }
+
+    $onPixelUpdate = drawPixel;
+});
+
+function drawPixel(pixel: Pixel) {
+    const color = COLORS[pixel.color];
+    ctx.fillStyle = `#${color.toString(16).padStart(6, '0')}`; // Convert to hex
+    ctx.fillRect(pixel.x, pixel.y, 1, 1);
+}
+
+function handleMouseMove(event) {
+    if (!overlayCtx) return;
+    const rect = overlayCanvas.getBoundingClientRect();
+    const x = Math.floor((event.clientX - rect.left) / (rect.width / THUMBNAIL_WIDTH));
+    const y = Math.floor((event.clientY - rect.top) / (rect.height / THUMBNAIL_HEIGHT));
+    
+    overlayCtx.clearRect(0, 0, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT);
+    renderOverlay();
+    overlayCtx.fillStyle = 'rgba(100, 100, 100, 0.5)';
+    overlayCtx.fillRect(0, y, THUMBNAIL_WIDTH, 1);
+    overlayCtx.fillRect(x, 0, 1, THUMBNAIL_HEIGHT);
+}
+
+function handleClick(event) {
+    const rect = overlayCanvas.getBoundingClientRect();
+    const x = Math.floor((event.clientX - rect.left) / (rect.width / THUMBNAIL_WIDTH));
+    const y = Math.floor((event.clientY - rect.top) / (rect.height / THUMBNAIL_HEIGHT));
+
+    placePixel(x, y, 6);
+}
+</script>
+
+<div class="relative w-full h-full">
+    <canvas bind:this={canvas} class="w-full" width={THUMBNAIL_WIDTH} height={THUMBNAIL_HEIGHT} style="image-rendering: pixelated;"></canvas>
+    <canvas onmousemove={handleMouseMove} onclick={handleClick} bind:this={overlayCanvas} class="absolute top-0 left-0 w-full" width={THUMBNAIL_WIDTH} height={THUMBNAIL_HEIGHT} style="image-rendering: pixelated;"></canvas>
+</div>
