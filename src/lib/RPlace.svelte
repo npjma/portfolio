@@ -183,7 +183,7 @@
   <!-- Wrap canvases in a container that handles zoom events -->
   <div
     bind:this={containerDiv}
-    class="relative zoom-container"
+    class="relative zoom-container touch-none"
     ontouchstart={handleTouchStart}
     ontouchmove={handleTouchMove}
     ontouchend={handleTouchEnd}
