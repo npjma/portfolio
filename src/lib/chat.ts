@@ -1,6 +1,7 @@
 import { get, writable } from "svelte/store";
 
 export const username = writable<string>("");
+export const chatStatus = writable<string>();
 export const chatHistory = writable<string[]>([]);
 
 export function processChatMessage(chatMessage: string) {
@@ -70,13 +71,13 @@ const WS_URL = "https://ws.imadoof.us/ws";
 
 let ws: WebSocket | null = null;
 
-function connectChat() {
+function connect() {
     ws = new WebSocket(WS_URL);
     ws.onopen = () => {
-        echo("Connected to chat server.");
+        chatStatus.set("Connected to chat server.");
     };
     ws.onclose = () => {
-        echo("Disconnected from chat server.");
+        chatStatus.set("Disconnected from chat server.");
         ws = null;
     };
     ws.onmessage = (data) => {
@@ -91,9 +92,9 @@ function connectChat() {
 
 setInterval(() => {
     if (!isConnectedToChat()) {
-        echo("Connecting to chat server...");
-        connectChat();
+        chatStatus.set("Connecting to chat server...");
+        connect();
     }
 }, 1000 * 10);
 
-connectChat();
+connect();

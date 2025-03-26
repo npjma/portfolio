@@ -6,9 +6,10 @@ const COOLDOWN = 2500;
 
 export const THUMBNAIL_WIDTH = 96;
 export const THUMBNAIL_HEIGHT = 54;
+export const thumbnailStatus = writable<string>();
 
 const thumbnail: Pixel[] = [];
-export const onPixelUpdate = writable<(pixel: Pixel) => void>((pixel) => {});
+export const onPixelUpdate = writable<(pixel: Pixel) => void>();
 
 export type Pixel = {
   x: number;
@@ -35,30 +36,32 @@ function connect() {
     };
     
     ws.onclose = () => {
-        echo("Disconnected from thumbnail server.");
+        thumbnailStatus.set("Disconnected from thumbnail server.");
         ws = null;
     }
     
     ws.onopen = () => {
-        echo("Connected to thumbnail server.");
+        thumbnailStatus.set("Connected to thumbnail server.");
     }
 }
 
 let doOnce = true;
 function decodeThumbnail(message: Uint16Array) {
-  thumbnail.length = 0;
-  for (let x = 0; x < THUMBNAIL_WIDTH; x++) {
-    for (let y = 0; y < THUMBNAIL_HEIGHT; y++) {
-      const index = (y * THUMBNAIL_WIDTH + x);
-      const color = message[index];
-      onPixelReceived(x, y, color);
+    thumbnail.length = 0;
+
+    let index = 0;
+    for (let x = 0; x < THUMBNAIL_WIDTH; x++) {
+        for (let y = 0; y < THUMBNAIL_HEIGHT; y++) {
+            const color = message[index++];
+            onPixelReceived(x, y, color);
+        }
     }
-  }
-  echo("Thumbnail received");
-  if (doOnce) {
-    doOnce = false;
-    shuffleThumbnail();
-  }
+
+    echo("Thumbnail received");
+    if (doOnce) {
+        doOnce = false;
+        shuffleThumbnail();
+    }
 }
 
 function shuffleThumbnail() {
@@ -102,7 +105,9 @@ export function isConnected() {
 
 setInterval(() => {
     if (!isConnected()) {
-        echo("Connecting to thumbnail server...");
+        thumbnailStatus.set("Connecting to thumbnail server...");
         connect();
     }
 }, 1000 * 20);
+
+connect();

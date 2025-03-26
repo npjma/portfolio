@@ -55,7 +55,7 @@ onMount(() => {
 
     for (let x = 0; x < THUMBNAIL_WIDTH; x++) {
         for (let y = 0; y < THUMBNAIL_HEIGHT; y++) {
-            drawPixel({ x, y, color: 0, lastUpdated: Date.now() }); // Initialize with white (0xFFFFFF)
+            drawPixel({ x, y, color: 0, lastUpdated: Date.now() });
         }
     }
 
@@ -64,7 +64,7 @@ onMount(() => {
 
 function drawPixel(pixel: Pixel) {
     const color = COLORS[pixel.color];
-    ctx.fillStyle = `#${color.toString(16).padStart(6, '0')}`; // Convert to hex
+    ctx.fillStyle = `#${color.toString(16).padStart(6, '0')}`;
     ctx.fillRect(pixel.x, pixel.y, 1, 1);
 }
 
