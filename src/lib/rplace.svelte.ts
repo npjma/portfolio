@@ -139,6 +139,10 @@ export function placePixel(x: number, y: number, color: number) {
     ws.send(buf);
     cooldownTimer.set(COOLDOWN);
     lastPlaceTime.set(Date.now());
+    if (navigator?.vibrate) {
+        navigator.vibrate(30);
+        setTimeout(() => navigator.vibrate(50), COOLDOWN);
+    }
   }
 }
 
