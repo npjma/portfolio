@@ -37,13 +37,20 @@
   let overlayCtx: CanvasRenderingContext2D | null = null;
 
   let containerDiv: HTMLDivElement;
-  
+
   let colorSelection = 0;
 
   // Zoom state
   let scale = 1;
   let initialScale = 1;
   let initialDistance = 0;
+
+  // Panning state
+  let isPanning = false;
+  let startX = 0;
+  let startY = 0;
+  let translateX = 0;
+  let translateY = 0;
 
   // Render overlay function remains the same (called in an animation loop)
   function renderOverlay() {
@@ -155,6 +162,44 @@
     scale += delta;
     scale = Math.min(Math.max(scale, 0.5), 5);
   }
+
+  // --- Panning Handlers ---
+  function handleMouseDown(event: MouseEvent) {
+    isPanning = true;
+    startX = event.clientX - translateX;
+    startY = event.clientY - translateY;
+  }
+
+  function handleMouseUp() {
+    isPanning = false;
+  }
+
+  function handleMouseMovePan(event: MouseEvent) {
+    if (!isPanning) return;
+    translateX = event.clientX - startX;
+    translateY = event.clientY - startY;
+    containerDiv.style.transform = `scale(${scale}) translate(${translateX}px, ${translateY}px)`;
+  }
+
+  function handleTouchStartPan(event: TouchEvent) {
+    if (event.touches.length === 1) {
+      isPanning = true;
+      startX = event.touches[0].clientX - translateX;
+      startY = event.touches[0].clientY - translateY;
+    }
+  }
+
+  function handleTouchMovePan(event: TouchEvent) {
+    if (!isPanning || event.touches.length !== 1) return;
+    translateX = event.touches[0].clientX - startX;
+    translateY = event.touches[0].clientY - startY;
+    containerDiv.style.transform = `scale(${scale}) translate(${translateX}px, ${translateY}px)`;
+  }
+
+  function handleTouchEndPan() {
+    isPanning = false;
+  }
+
 </script>
 
 <style>
@@ -180,15 +225,19 @@
       </button>
     {/each}
   </div>
+
   <!-- Wrap canvases in a container that handles zoom events -->
   <div
     bind:this={containerDiv}
     class="relative zoom-container touch-none"
-    ontouchstart={handleTouchStart}
-    ontouchmove={handleTouchMove}
-    ontouchend={handleTouchEnd}
+    ontouchstart={handleTouchStartPan}
+    ontouchmove={handleTouchMovePan}
+    ontouchend={handleTouchEndPan}
+    onmousedown={handleMouseDown}
+    onmousemove={handleMouseMovePan}
+    onmouseup={handleMouseUp}
     onwheel={handleWheel}
-    style="transform: scale({scale});">
+    style="transform: scale({scale}) translate({translateX}px, {translateY}px);">
     <canvas
       bind:this={canvas}
       class="w-full"
