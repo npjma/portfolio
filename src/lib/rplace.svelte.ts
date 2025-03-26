@@ -5,8 +5,8 @@ const WS_URL = "wss://ytdraws.onrender.com";
 const COOLDOWN = 2500;
 
 export const cooldownTimer = writable<number>(COOLDOWN);
-export const THUMBNAIL_WIDTH = 96;
-export const THUMBNAIL_HEIGHT = 54;
+export const THUMBNAIL_WIDTH = 192;
+export const THUMBNAIL_HEIGHT = 108;
 export const thumbnailStatus = writable<string>();
 
 export const lastPlaceTime = writable<number>(0);
