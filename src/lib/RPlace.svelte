@@ -115,8 +115,8 @@ function handleClick(event) {
         <canvas onmousemove={handleMouseMove} onclick={handleClick} bind:this={overlayCanvas} class="absolute top-0 left-0 w-full" width={THUMBNAIL_WIDTH} height={THUMBNAIL_HEIGHT} style="image-rendering: pixelated;"></canvas>
 
         {#if $cooldownTimer > 0}
-            <div class="absolute top-0 left-0 font-bold text-white p-2 select-none z-10">
-                <p class="text-4xl">Cooldown {Math.floor($cooldownTimer / 100) / 10}s</p>
+            <div class="absolute bottom-0 left-0 font-bold text-white bg-black px-2 select-none z-10">
+                <p class="text-xl">Cooldown {Math.floor($cooldownTimer / 100) / 10}s</p>
             </div>
         {/if}
         {#if !$isConnected}
