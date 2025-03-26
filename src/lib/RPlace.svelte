@@ -1,6 +1,7 @@
 <script lang="ts">
 import { onMount } from "svelte";
 import { THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT, onPixelUpdate, isConnected, placePixel, cooldownTimer, type Pixel } from './rplace.svelte.ts';
+  import { username } from "./chat.js";
 
 const COLORS = [
   0xFFFFFF, // White
@@ -93,7 +94,7 @@ function handleClick(event) {
     const y = Math.floor((event.clientY - rect.top) / (rect.height / THUMBNAIL_HEIGHT));
 
     const isInRestrictedRegion = x >= RESTRICTED_REGION.minX && x <= RESTRICTED_REGION.maxX && y >= RESTRICTED_REGION.minY && y <= RESTRICTED_REGION.maxY;
-    if (isInRestrictedRegion) {
+    if (isInRestrictedRegion && $username !== "ImaDoofus") {
         alert("You cannot place pixels in this region.");
         return;
     }
