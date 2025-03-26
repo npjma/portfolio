@@ -24,7 +24,7 @@
     </div>
     <label class="bg-black text-white font-mono p-2 overflow-y-auto border-2 border-gray-600 flex-grow">
     {#each $chatHistory as line, index}
-        <p>{line}</p>
+        <p>&gt; <span>{line}</span></p>
     {/each}
     <div class="flex">
         <span>&gt; </span>
