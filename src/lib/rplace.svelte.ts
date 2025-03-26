@@ -11,6 +11,7 @@ export const thumbnailStatus = writable<string>();
 
 export const lastPlaceTime = writable<number>(0);
 export const isConnected = writable<boolean>(false);
+export const autoContribute = writable<boolean>(true);
 
 const thumbnail: Pixel[] = [];
 export const onPixelUpdate = writable<(pixel: Pixel) => void>();
@@ -155,14 +156,15 @@ setInterval(() => {
 }, 1000 / 20);
 
 setInterval(() => {
+    if (!get(autoContribute)) return;
     if (!get(isConnected)) return;
     if (get(cooldownTimer) > 0) return;
-    if (Date.now() - get(lastPlaceTime) < 10000) return;
+    if (Date.now() - get(lastPlaceTime) < 1000 * 20) return;
 
     const oldestWrongAdPixel = getOldestWrongAdPixel();
     if (oldestWrongAdPixel) {
         const { oldestPixel, correctColor } = oldestWrongAdPixel;
         placePixel(oldestPixel.x, oldestPixel.y, correctColor);
-        echo("Auto-contributed a pixel to the link!");
+        echo("Contributed a pixel (/contribute to toggle)");
     }
 }, 1000);

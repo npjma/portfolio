@@ -1,4 +1,5 @@
 import { writable } from "svelte/store";
+import { autoContribute } from "./rplace.svelte.ts";
 
 export const username = writable<string>("");
 export const chatHistory = writable<string[]>(["Welcome to 502 Team chat! Type '/help' for a list of commands.", "Do '/join' to chat with team members."]);
@@ -17,7 +18,7 @@ function processCommand(commandText: string) {
     let response: string[] = [];
 
     if (command === '/help') {
-        response = ["Available commands:", "/help - Show this help message", "/clear - Clear chat history", "/username [newName] - Change your username", "/join - Connect to chat server", "/leave - Disconnect from chat server"];
+        response = ["Available commands:", "/help - Show this help message", "/clear - Clear chat history", "/contribute - Toggle auto-contributions", "/username [newName] - Change your username", "/join - Connect to chat server", "/leave - Disconnect from chat server"];
     } else if (command === '/join') {
         response = ["Connecting to chat server..."];
         connect();
@@ -31,8 +32,10 @@ function processCommand(commandText: string) {
     } else if (command === '/clear') {
         chatHistory.set([]);
         response = ["Chat history cleared."];
-    }
-    else if (command === '/username') {
+    } else if (command === '/contribute') {
+        autoContribute.update(current => !current);
+        response = [`Auto-contribute is now ${!autoContribute ? "enabled" : "disabled"}.`];
+    } else if (command === '/username') {
         if (args) {
             const newUsername = args.split(' ')[0];
             response = ["Attempting to change username..."];
@@ -44,7 +47,7 @@ function processCommand(commandText: string) {
         response = [`Unknown command: ${command}. Type '/help' for a list of commands.`];
     }
 
-    chatHistory.update(history => [...history, `> ${commandText}`, ...response]);
+    chatHistory.update(history => [...history, `${commandText}`, ...response]);
 }
 
 export function echo(message: string) {

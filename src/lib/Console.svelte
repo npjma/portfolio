@@ -26,9 +26,6 @@
     {#each $chatHistory as line, index}
         <p>&gt; <span>{line}</span></p>
     {/each}
-    <div class="flex">
-        <span>&gt; </span>
-        <input bind:value={input} on:keydown={handleInput} bind:this={inputRef} class="bg-black border-0 outline-0 w-full cursor-pointer" />
-    </div>
+    <input bind:value={input} on:keydown={handleInput} bind:this={inputRef} class="bg-black border-0 outline-0 w-full cursor-pointer" />
     </label>
 </div>
