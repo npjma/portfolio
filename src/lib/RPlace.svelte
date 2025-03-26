@@ -165,7 +165,7 @@
   }
 </style>
 
-<div class="w-full flex flex-col items-center justify-center gap-2">
+<div class="w-full flex flex-col items-center justify-center gap-2 border-2 border-gray-600 h-screen overflow-hidden">
   <div class="flex w-full gap-2">
     {#each COLORS as color, index}
       <button
@@ -183,7 +183,7 @@
   <!-- Wrap canvases in a container that handles zoom events -->
   <div
     bind:this={containerDiv}
-    class="relative border-gray-600 border-2 zoom-container"
+    class="relative zoom-container"
     ontouchstart={handleTouchStart}
     ontouchmove={handleTouchMove}
     ontouchend={handleTouchEnd}
