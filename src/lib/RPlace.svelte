@@ -184,10 +184,10 @@
   <div
     bind:this={containerDiv}
     class="relative border-gray-600 border-2 zoom-container"
-    on:touchstart={handleTouchStart}
-    on:touchmove={handleTouchMove}
-    on:touchend={handleTouchEnd}
-    on:wheel={handleWheel}
+    ontouchstart={handleTouchStart}
+    ontouchmove={handleTouchMove}
+    ontouchend={handleTouchEnd}
+    onwheel={handleWheel}
     style="transform: scale({scale});">
     <canvas
       bind:this={canvas}
