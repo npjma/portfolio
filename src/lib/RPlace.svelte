@@ -85,7 +85,7 @@ function handleMouseMove(event) {
 const RESTRICTED_REGION = {
     minX: 0,
     maxX: 60,
-    minY: 49,
+    minY: 48,
     maxY: 54
 }
 function handleClick(event) {
@@ -94,7 +94,7 @@ function handleClick(event) {
     const y = Math.floor((event.clientY - rect.top) / (rect.height / THUMBNAIL_HEIGHT));
 
     const isInRestrictedRegion = x >= RESTRICTED_REGION.minX && x <= RESTRICTED_REGION.maxX && y >= RESTRICTED_REGION.minY && y <= RESTRICTED_REGION.maxY;
-    if (isInRestrictedRegion && $username !== "ImaDoofus") {
+    if (isInRestrictedRegion) {
         alert("You cannot place pixels in this region.");
         return;
     }

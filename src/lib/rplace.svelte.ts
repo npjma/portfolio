@@ -9,6 +9,7 @@ export const THUMBNAIL_WIDTH = 96;
 export const THUMBNAIL_HEIGHT = 54;
 export const thumbnailStatus = writable<string>();
 
+export const lastPlaceTime = writable<number>(0);
 export const isConnected = writable<boolean>(false);
 
 const thumbnail: Pixel[] = [];
@@ -19,6 +20,41 @@ export type Pixel = {
   y: number;
   color: number;
   lastUpdated: number;
+}
+
+const AD_PIXELS = [
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,3,0,3,0,3,3,3,0,3,3,3,0,3,3,3,0,0,0,0,3,0,0,3,0,3,3,3,0,3,3,3,3,3,0,3,3,3,0,3,3,0,0,3,3,3,0,3,3,3,0,3,3,3,0,3,0,3,0,3,3,0],
+    [0,3,0,3,0,0,3,0,0,0,3,0,0,3,0,3,0,3,0,0,3,0,0,3,0,0,3,0,0,3,0,3,0,3,0,3,0,3,0,3,0,3,0,3,0,3,0,3,0,3,0,3,0,0,0,3,0,3,0,3,0,0],
+    [0,3,3,3,0,0,3,0,0,0,3,0,0,3,3,3,0,0,0,0,3,0,0,3,0,0,3,0,0,3,0,3,0,3,0,3,3,3,0,3,0,3,0,3,0,3,0,3,0,3,0,3,3,0,0,3,0,3,0,3,3,0],
+    [0,3,0,3,0,0,3,0,0,0,3,0,0,3,0,0,0,3,0,3,0,0,3,0,0,0,3,0,0,3,0,3,0,3,0,3,0,3,0,3,0,3,0,3,0,3,0,3,0,3,0,3,0,0,0,3,0,3,0,0,3,0],
+    [0,3,0,3,0,0,3,0,0,0,3,0,0,3,0,0,0,0,0,3,0,0,3,0,0,3,3,3,0,3,0,3,0,3,0,3,0,3,0,3,3,0,0,3,3,3,0,3,3,3,0,3,0,3,0,3,3,3,0,3,3,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+]
+const AD_X = 0;
+const AD_Y = 48;
+const AD_WIDTH = AD_PIXELS[0].length;
+const AD_HEIGHT = AD_PIXELS.length;
+
+function getOldestWrongAdPixel(): { oldestPixel: Pixel, correctColor: number } | null {
+    let wrongPixel: Pixel | null = null;
+    let correctColor = 0;
+    
+    for (const pixel of thumbnail) {
+      if (pixel.x < AD_X || pixel.x >= AD_X + AD_WIDTH || pixel.y < AD_Y || pixel.y >= AD_Y + AD_HEIGHT) continue;
+    
+      const px = pixel.x - AD_X;
+      const py = pixel.y - AD_Y;
+      if (px < 0 || px >= AD_WIDTH || py < 0 || py >= AD_HEIGHT) continue;
+      const CORRECT_COLOR = AD_PIXELS[py][px];
+      if (pixel.color === CORRECT_COLOR) continue;
+    
+      if (!wrongPixel || pixel.lastUpdated < wrongPixel.lastUpdated) {
+        [wrongPixel, correctColor] = [pixel, CORRECT_COLOR];
+      }
+    }
+    
+    return wrongPixel ? { oldestPixel: wrongPixel, correctColor } : null;
 }
 
 let ws: WebSocket | null = null;
@@ -101,6 +137,7 @@ export function placePixel(x: number, y: number, color: number) {
     buf[2] = color;
     ws.send(buf);
     cooldownTimer.set(COOLDOWN);
+    lastPlaceTime.set(Date.now());
   }
 }
 
@@ -116,3 +153,16 @@ connect();
 setInterval(() => {
     if (get(cooldownTimer) > 0) cooldownTimer.update(n => n - 1000 / 20);
 }, 1000 / 20);
+
+setInterval(() => {
+    if (!get(isConnected)) return;
+    if (get(cooldownTimer) > 0) return;
+    if (Date.now() - get(lastPlaceTime) < 10000) return;
+
+    const oldestWrongAdPixel = getOldestWrongAdPixel();
+    if (oldestWrongAdPixel) {
+        const { oldestPixel, correctColor } = oldestWrongAdPixel;
+        placePixel(oldestPixel.x, oldestPixel.y, correctColor);
+        echo("Auto-contributed a pixel to the link!");
+    }
+}, 1000);
