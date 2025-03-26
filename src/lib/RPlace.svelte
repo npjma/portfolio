@@ -9,7 +9,7 @@
     cooldownTimer,
     type Pixel
   } from './rplace.svelte.ts';
-  import { username as $username } from "./chat.js";
+  import { username } from "./chat.js";
 
   const COLORS = [
     0xFFFFFF, // White
