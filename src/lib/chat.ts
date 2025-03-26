@@ -2,7 +2,7 @@ import { writable } from "svelte/store";
 import { autoContribute } from "./rplace.svelte.ts";
 
 export const username = writable<string>("");
-export const chatHistory = writable<string[]>(["Welcome to 502 Team chat! Type '/help' for a list of commands.", "Do '/join' to chat with team members."]);
+export const chatHistory = writable<string[]>(["Welcome to 502 Team chat! Type '/help' for a list of commands."]);
 
 export function processChatMessage(chatMessage: string) {
     if (chatMessage.startsWith('/')) {
@@ -108,7 +108,7 @@ const WS_URL = "https://ws.imadoof.us/ws";
 
 let ws: WebSocket | null = null;
 
-function connect() {
+export function connect() {
     ws = new WebSocket(WS_URL);
     ws.onclose = () => {
         ws = null;
