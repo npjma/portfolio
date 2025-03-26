@@ -18,7 +18,7 @@
     }
   </script>
   
-<div class="flex flex-col max-w-lg gap-2">
+<div class="flex flex-col max-w-lg gap-2 max-h-screen">
     <div class="bg-black text-white font-mono p-2 overflow-y-auto border-2 border-gray-600">
     {$thumbnailStatus}
     </div>

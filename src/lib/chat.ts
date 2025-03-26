@@ -17,36 +17,58 @@ function processCommand(commandText: string) {
     const args = commandText.slice(command.length).trim();
     let response: string[] = [];
 
-    if (command === '/help') {
-        response = ["Available commands:", "/help - Show this help message", "/clear - Clear chat history", "/contribute - Toggle auto-contributions", "/username [newName] - Change your username", "/join - Connect to chat server", "/leave - Disconnect from chat server"];
-    } else if (command === '/join') {
-        response = ["Connecting to chat server..."];
-        connect();
-    } else if (command === '/leave') {
-        if (ws && ws.readyState === WebSocket.OPEN) {
-            ws.close();
-            response = ["Disconnected from chat server."];
-        } else {
-            response = ["You are not connected to the chat server. Type '/join' to connect."];
-        }
-    } else if (command === '/clear') {
-        chatHistory.set([]);
-        response = ["Chat history cleared."];
-    } else if (command === '/contribute') {
-        autoContribute.update(current => !current);
-        response = [`Auto-contribute is now ${!autoContribute ? "enabled" : "disabled"}.`];
-    } else if (command === '/username') {
-        if (args) {
-            const newUsername = args.split(' ')[0];
-            response = ["Attempting to change username..."];
-            changeName(newUsername);
-        } else {
-            response = ["Usage: /username [newName]"];
-        }
-    } else {
-        response = [`Unknown command: ${command}. Type '/help' for a list of commands.`];
+    switch (command) {
+        case '/help':
+            response = [
+                "Available commands:",
+                "/help - Show this help message",
+                "/clear - Clear chat history",
+                "/contribute - Toggle auto-contributions",
+                "/username [newName] - Change your username",
+                "/join - Connect to chat server",
+                "/leave - Disconnect from chat server"
+            ];
+            break;
+    
+        case '/join':
+            response = ["Connecting to chat server..."];
+            connect();
+            break;
+    
+        case '/leave':
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.close();
+                response = ["Disconnected from chat server."];
+            } else {
+                response = ["You are not connected to the chat server. Type '/join' to connect."];
+            }
+            break;
+    
+        case '/clear':
+            chatHistory.set([]);
+            response = ["Chat history cleared."];
+            break;
+    
+        case '/contribute':
+            autoContribute.update(current => !current);
+            response = [`Auto-contribute is now ${!autoContribute ? "enabled" : "disabled"}.`];
+            break;
+    
+        case '/username':
+            if (args) {
+                const newUsername = args.split(' ')[0];
+                response = ["Attempting to change username..."];
+                changeName(newUsername);
+            } else {
+                response = ["Usage: /username [newName]"];
+            }
+            break;
+    
+        default:
+            response = [`Unknown command: ${command}. Type '/help' for a list of commands.`];
+            break;
     }
-
+    
     chatHistory.update(history => [...history, `${commandText}`, ...response]);
 }
 
@@ -81,8 +103,8 @@ function receiveUsernameChange(newUsername: string) {
     echo(`Your username has been changed to ${newUsername}.`);
 }
 
-const WS_URL = "https://ws.imadoof.us/ws";
-// const WS_URL = "ws://127.0.0.1:8000/ws";
+// const WS_URL = "https://ws.imadoof.us/ws";
+const WS_URL = "http://127.0.0.1:8000/ws";
 
 let ws: WebSocket | null = null;
 
