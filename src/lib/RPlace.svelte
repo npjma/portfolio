@@ -16,10 +16,10 @@ let overlayCtx: CanvasRenderingContext2D | null = null;
 
 let colorSelection = $state(0);
 
-// Zoom & Pan variables
+// Zoom variables
 let zoom = 1.0;
-const minZoom = 0.5;
-const maxZoom = 5.0;
+let minZoom = 0.5;
+let maxZoom = 5.0;
 let offsetX = 0;
 let offsetY = 0;
 let isDragging = false;
@@ -27,82 +27,28 @@ let lastX = 0;
 let lastY = 0;
 let lastDistance = 0;
 
-// Handle zooming (Mouse wheel & Pinch)
-function handleZoom(event) {
-    event.preventDefault();
-    
-    let scaleFactor = 1.1;
-    let newZoom = event.deltaY < 0 ? zoom * scaleFactor : zoom / scaleFactor;
-    zoom = Math.max(minZoom, Math.min(maxZoom, newZoom));
-
-    updateCanvasTransform();
+function renderOverlay() {
+    requestAnimationFrame(renderOverlay);
+    if (!overlayCtx) return;
+    overlayCtx.clearRect(0, 0, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT);
 }
 
-// Handle pinch-to-zoom on mobile
-function handleTouchMove(event) {
-    if (event.touches.length === 2) {
-        event.preventDefault();
-        const [touch1, touch2] = event.touches;
-        const currentDistance = Math.hypot(
-            touch2.clientX - touch1.clientX,
-            touch2.clientY - touch1.clientY
-        );
+// Apply transformations
+function applyTransform() {
+    if (!ctx) return;
+    ctx.setTransform(zoom, 0, 0, zoom, offsetX, offsetY);
+    redrawCanvas();
+}
 
-        if (lastDistance) {
-            let scaleFactor = 1.05;
-            if (currentDistance > lastDistance) zoom *= scaleFactor;
-            else zoom /= scaleFactor;
-            zoom = Math.max(minZoom, Math.min(maxZoom, zoom));
+// Redraw pixels after zooming or panning
+function redrawCanvas() {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let x = 0; x < THUMBNAIL_WIDTH; x++) {
+        for (let y = 0; y < THUMBNAIL_HEIGHT; y++) {
+            drawPixel({ x, y, color: 0, lastUpdated: Date.now() });
         }
-        lastDistance = currentDistance;
-        updateCanvasTransform();
     }
-}
-
-// Handle drag (Mouse & Touch)
-function handleMouseDown(event) {
-    isDragging = true;
-    lastX = event.clientX;
-    lastY = event.clientY;
-}
-function handleMouseMove(event) {
-    if (!isDragging) return;
-    offsetX += event.clientX - lastX;
-    offsetY += event.clientY - lastY;
-    lastX = event.clientX;
-    lastY = event.clientY;
-    updateCanvasTransform();
-}
-function handleMouseUp() {
-    isDragging = false;
-}
-
-// Touch equivalent of dragging
-function handleTouchStart(event) {
-    if (event.touches.length === 1) {
-        isDragging = true;
-        lastX = event.touches[0].clientX;
-        lastY = event.touches[0].clientY;
-    }
-}
-function handleTouchEnd() {
-    isDragging = false;
-    lastDistance = 0; // Reset pinch zoom
-}
-function handleTouchMoveDrag(event) {
-    if (!isDragging || event.touches.length !== 1) return;
-    offsetX += event.touches[0].clientX - lastX;
-    offsetY += event.touches[0].clientY - lastY;
-    lastX = event.touches[0].clientX;
-    lastY = event.touches[0].clientY;
-    updateCanvasTransform();
-}
-
-// Update canvas transformations
-function updateCanvasTransform() {
-    if (!canvas) return;
-    canvas.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${zoom})`;
-    overlayCanvas.style.transform = canvas.style.transform;
 }
 
 onMount(() => {
@@ -110,18 +56,108 @@ onMount(() => {
     overlayCtx = overlayCanvas.getContext('2d');
     if (!ctx || !overlayCtx) return;
 
-    canvas.addEventListener("wheel", handleZoom);
-    canvas.addEventListener("mousedown", handleMouseDown);
-    document.addEventListener("mousemove", handleMouseMove);
-    document.addEventListener("mouseup", handleMouseUp);
-
-    canvas.addEventListener("touchstart", handleTouchStart);
-    canvas.addEventListener("touchmove", handleTouchMoveDrag);
-    document.addEventListener("touchend", handleTouchEnd);
-    document.addEventListener("touchmove", handleTouchMove, { passive: false });
-
-    updateCanvasTransform();
+    renderOverlay();
+    redrawCanvas();
+    
+    onPixelUpdate.set(drawPixel);
 });
+
+// Draw a pixel
+function drawPixel(pixel: Pixel) {
+    if (!ctx) return;
+    const color = COLORS[pixel.color];
+    ctx.fillStyle = `#${color.toString(16).padStart(6, '0')}`;
+    ctx.fillRect(pixel.x, pixel.y, 1, 1);
+}
+
+// Handle zooming
+function handleWheel(event: WheelEvent) {
+    event.preventDefault();
+    
+    const scaleAmount = event.deltaY > 0 ? 0.9 : 1.1;
+    const newZoom = Math.min(maxZoom, Math.max(minZoom, zoom * scaleAmount));
+    
+    const rect = canvas.getBoundingClientRect();
+    const mouseX = (event.clientX - rect.left - offsetX) / zoom;
+    const mouseY = (event.clientY - rect.top - offsetY) / zoom;
+
+    offsetX -= mouseX * (newZoom - zoom);
+    offsetY -= mouseY * (newZoom - zoom);
+    zoom = newZoom;
+
+    applyTransform();
+}
+
+// Handle panning (dragging)
+function handleMouseDown(event: MouseEvent | TouchEvent) {
+    isDragging = true;
+    const point = getEventPoint(event);
+    lastX = point.x;
+    lastY = point.y;
+}
+
+function handleMouseMove(event: MouseEvent | TouchEvent) {
+    if (!isDragging) return;
+    event.preventDefault();
+    
+    const point = getEventPoint(event);
+    offsetX += point.x - lastX;
+    offsetY += point.y - lastY;
+    lastX = point.x;
+    lastY = point.y;
+
+    applyTransform();
+}
+
+function handleMouseUp() {
+    isDragging = false;
+}
+
+// Convert touch/mouse event to a point
+function getEventPoint(event: MouseEvent | TouchEvent) {
+    if (event instanceof TouchEvent) {
+        return { x: event.touches[0].clientX, y: event.touches[0].clientY };
+    } else {
+        return { x: event.clientX, y: event.clientY };
+    }
+}
+
+// Handle pinch-to-zoom on mobile
+function handleTouchMove(event: TouchEvent) {
+    if (event.touches.length === 2) {
+        event.preventDefault();
+        
+        const touch1 = event.touches[0];
+        const touch2 = event.touches[1];
+        const currentDistance = Math.hypot(
+            touch2.clientX - touch1.clientX,
+            touch2.clientY - touch1.clientY
+        );
+
+        if (lastDistance !== 0) {
+            const scaleAmount = currentDistance > lastDistance ? 1.05 : 0.95;
+            zoom = Math.min(maxZoom, Math.max(minZoom, zoom * scaleAmount));
+            applyTransform();
+        }
+        
+        lastDistance = currentDistance;
+    }
+}
+
+function handleTouchEnd() {
+    lastDistance = 0;
+}
+
+// Handle placing a pixel
+function handleClick(event: MouseEvent) {
+    const rect = overlayCanvas.getBoundingClientRect();
+    const x = Math.floor((event.clientX - rect.left - offsetX) / zoom);
+    const y = Math.floor((event.clientY - rect.top - offsetY) / zoom);
+
+    if (x >= 0 && x < THUMBNAIL_WIDTH && y >= 0 && y < THUMBNAIL_HEIGHT) {
+        placePixel(x, y, colorSelection);
+    }
+}
 </script>
 
 <div class="w-full flex flex-col items-center justify-center gap-2">
@@ -131,19 +167,26 @@ onMount(() => {
                  style="background-color: #{color.toString(16).padStart(6, '0')};" aria-label="Select color {index} {color.toString(16).padStart(6, '0')}" title="Select color" disabled={colorSelection === index}></button>
         {/each}
     </div>
-    <div class="relative w-full border-gray-600 border-2 overflow-hidden">
-        <canvas bind:this={canvas} class="w-full" width={THUMBNAIL_WIDTH} height={THUMBNAIL_HEIGHT} style="image-rendering: pixelated; transform-origin: center;"></canvas>
-        <canvas bind:this={overlayCanvas} class="absolute top-0 left-0 w-full" width={THUMBNAIL_WIDTH} height={THUMBNAIL_HEIGHT} style="image-rendering: pixelated; transform-origin: center;"></canvas>
+    <div class="relative w-full border-gray-600 border-2">
+        <canvas bind:this={canvas} class="w-full" width={THUMBNAIL_WIDTH} height={THUMBNAIL_HEIGHT} 
+            style="image-rendering: pixelated; touch-action: none;" 
+            onwheel={handleWheel}
+            onmousedown={handleMouseDown} 
+            onmousemove={handleMouseMove} 
+            onmouseup={handleMouseUp}
+            ontouchstart={handleMouseDown}
+            ontouchmove={handleTouchMove}
+            ontouchend={handleTouchEnd}
+        ></canvas>
+
+        <canvas bind:this={overlayCanvas} class="absolute top-0 left-0 w-full" width={THUMBNAIL_WIDTH} height={THUMBNAIL_HEIGHT} 
+            style="image-rendering: pixelated; touch-action: none;" 
+            onclick={handleClick}
+        ></canvas>
 
         {#if $cooldownTimer > 0}
             <div class="absolute bottom-0 left-0 font-bold text-white bg-black px-2 select-none z-10">
                 <p class="text-xl">Cooldown {Math.floor($cooldownTimer / 100) / 10}s</p>
-            </div>
-        {/if}
-        {#if !$isConnected}
-            <div class="absolute top-0 left-0 w-full h-full bg-black opacity-50 flex flex-col items-center justify-center text-white select-none">
-                <p class="text-6xl font-bold">Disconnected</p>
-                <p>See connection status.</p>
             </div>
         {/if}
     </div>
