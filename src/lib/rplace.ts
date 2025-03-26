@@ -1,5 +1,5 @@
 import { get, writable } from "svelte/store";
-import { echo, username } from "./chat.svelte";
+import { echo, username } from "./chat";
 
 const WS_URL = "wss://ytdraws.onrender.com";
 const COOLDOWN = 2500;
@@ -26,17 +26,21 @@ function connect() {
     ws.onmessage = (data) => {
         const message = new Uint16Array(data.data);
         const isThumbnail = message.byteLength > 6;
-        if (isThumbnail) decodeThumbnail(message);
-        else onPixelReceived(message);
+        if (isThumbnail) {
+            decodeThumbnail(message);
+        } else {
+            const [x, y, color] = message;
+            onPixelReceived(x, y, color);
+        }
     };
     
     ws.onclose = () => {
-        echo("Disconnected from the server.");
+        echo("Disconnected from thumbnail server.");
         ws = null;
     }
     
     ws.onopen = () => {
-        echo("Connected to the server.");
+        echo("Connected to thumbnail server.");
     }
 }
 
@@ -47,7 +51,7 @@ function decodeThumbnail(message: Uint16Array) {
     for (let y = 0; y < THUMBNAIL_HEIGHT; y++) {
       const index = (y * THUMBNAIL_WIDTH + x);
       const color = message[index];
-      onPixelReceived({ x, y, color, lastUpdated: Date.now() });
+      onPixelReceived(x, y, color);
     }
   }
   echo("Thumbnail received");
@@ -64,16 +68,17 @@ function shuffleThumbnail() {
   }
 }
 
-function onPixelReceived(pixel: Pixel) {
-    const { x, y, color } = pixel;
-
+function onPixelReceived(x: number, y: number, color: number) {
     const index = thumbnail.findIndex(p => p.x === x && p.y === y);
+    let pixel: Pixel;
     if (index === -1) {
-        thumbnail.push({ x, y, color, lastUpdated: Date.now() });
+        pixel = { x, y, color, lastUpdated: Date.now() };
+        thumbnail.push(pixel);
     } else {
-        if (color === thumbnail[index].color) return; // Ignore if the color is the same
-        thumbnail[index].color = color;
-        thumbnail[index].lastUpdated = Date.now();
+        pixel = thumbnail[index];
+        if (color === pixel.color) return;
+        pixel.color = color;
+        pixel.lastUpdated = Date.now();
         thumbnail.push(thumbnail.splice(index, 1)[0]);
     }
 
@@ -95,14 +100,9 @@ export function isConnected() {
   return ws && ws.readyState === WebSocket.OPEN;
 }
 
-const RECONNECT_INTERVAL = 3000;
 setInterval(() => {
     if (!isConnected()) {
-    echo("Attempting to reconnect...");
-    try {
+        echo("Connecting to thumbnail server...");
         connect();
-    } catch (error) {
-        echo(error);
     }
-  }
-}, RECONNECT_INTERVAL);
+}, 1000 * 20);

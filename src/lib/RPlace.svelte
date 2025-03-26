@@ -28,8 +28,10 @@ let overlayCanvas: HTMLCanvasElement;
 let overlayCtx: CanvasRenderingContext2D | null = null;
 
 function renderOverlay() {
-    if (!overlayCtx) return;
+    requestAnimationFrame(renderOverlay);
 
+    if (!overlayCtx) return;
+    
     overlayCtx.clearRect(0, 0, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT);
 
     if (!isConnected()) {
@@ -73,17 +75,29 @@ function handleMouseMove(event) {
     const y = Math.floor((event.clientY - rect.top) / (rect.height / THUMBNAIL_HEIGHT));
     
     overlayCtx.clearRect(0, 0, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT);
-    renderOverlay();
     overlayCtx.fillStyle = 'rgba(100, 100, 100, 0.5)';
     overlayCtx.fillRect(0, y, THUMBNAIL_WIDTH, 1);
     overlayCtx.fillRect(x, 0, 1, THUMBNAIL_HEIGHT);
 }
 
+
+const RESTRICTED_REGION = {
+    minX: 0,
+    maxX: 60,
+    minY: 49,
+    maxY: 54
+}
 function handleClick(event) {
     const rect = overlayCanvas.getBoundingClientRect();
     const x = Math.floor((event.clientX - rect.left) / (rect.width / THUMBNAIL_WIDTH));
     const y = Math.floor((event.clientY - rect.top) / (rect.height / THUMBNAIL_HEIGHT));
 
+    const isInRestrictedRegion = x >= RESTRICTED_REGION.minX && x <= RESTRICTED_REGION.maxX && y >= RESTRICTED_REGION.minY && y <= RESTRICTED_REGION.maxY;
+    if (isInRestrictedRegion) {
+        alert("You cannot place pixels in this region.");
+        return;
+    }
+    
     placePixel(x, y, 6);
 }
 </script>

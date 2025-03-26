@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { processChatMessage, chatHistory } from "./chat.svelte";
+    import { processChatMessage, chatHistory } from "./chat";
 
     let input = "";
     let inputRef: HTMLInputElement;
@@ -17,7 +17,7 @@
     }
   </script>
   
-  <label class="w-96 bg-black text-white font-mono p-2 overflow-y-auto border-2 border-gray-600 h-full">
+  <label class="w-2xl bg-black text-white font-mono p-2 overflow-y-auto border-2 border-gray-600 h-full">
     {#each $chatHistory as line, index}
       <p>{line}</p>
     {/each}
