@@ -11,7 +11,7 @@ export const thumbnailStatus = writable<string>();
 
 export const lastPlaceTime = writable<number>(0);
 export const isConnected = writable<boolean>(false);
-export const autoContribute = writable<boolean>(true);
+export const autoContribute = writable<boolean>(false);
 
 const thumbnail: Pixel[] = [];
 export const onPixelUpdate = writable<(pixel: Pixel) => void>((_pixel) => {});
