@@ -93,9 +93,9 @@ function renderOverlay() {
 
   const RESTRICTED_REGION = {
     minX: 0,
-    maxX: 60,
-    minY: 48,
-    maxY: 54
+    maxX: 93,
+    minY: 97,
+    maxY: 108
   };
 
   function handleClick(event: MouseEvent) {
