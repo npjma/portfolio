@@ -12,10 +12,17 @@ const MY_TIME_PRETTY = Intl.DateTimeFormat('en-US', {
     <title>ImaDoofus</title>
 </svelte:head>
 
-<header class="mx-4">
-        <h1>502 TEAM</h1>
-        <h2>THIS IS GOING TO BE A HUGE WIN, FOLKS</h2>
-        <p>The YouTube thumbnail website has been giving 502 errors. So I (imadoof.us) made a new site that won't kick you, if you use this site you will automatically contribute to the url in the bottom left of the thumbnail.</p>
+<div class="flex flex-col-reverse md:flex-row gap-2 md:gap-4 md:m-2 h-[calc(100vh-2rem)] max-h-[calc(100vh-2rem)]">
+    <Console />
+    <RPlace />
+</div>
+
+<header class="mx-4 p-4">
+    <h1>502 TEAM</h1>
+    <h2>THIS IS GOING TO BE A HUGE WIN, FOLKS</h2>
+    <p>The YouTube thumbnail website has been giving 502 errors. So I (imadoof.us) made a new site that won't kick you, if you use this site you will automatically contribute to the url in the bottom left of the thumbnail.</p>
+    <p>My Discord is @mobspawner</p>
+
     <details class="shadow rounded-lg">
         <summary class="cursor-pointer font-semibold p-4 rounded-l ease-in-out text-lg">What is the 502 Team?</summary>
         <enhanced:img src="/static/502.png" alt="502 error" class="float-right" />
@@ -43,14 +50,7 @@ const MY_TIME_PRETTY = Intl.DateTimeFormat('en-US', {
     </details>
 </header>
 
-<div class="flex flex-col-reverse md:flex-row gap-2 md:gap-4 md:p-4 h-screen border-2 border-gray-600">
-    <Console />
-    <RPlace />
-</div>
-
-<p>My Discord is @mobspawner</p>
-
-<header class="mt-5">
+<header class="mt-5 container mx-auto">
     <h1>Hi! I'm Roman.</h1>
     <p>I hope you're doing well. My name is Roman (nickname: <i>doofus</i>), I am an 18 year-old developer from the U.S.</p>
     <p>It's <b>{MY_TIME_PRETTY}</b> for me.</p>
@@ -58,7 +58,7 @@ const MY_TIME_PRETTY = Intl.DateTimeFormat('en-US', {
     <p>This site is barebones, a brief personal showcase. But, I'll be adding more!</p>
 </header>
 
-<section class="mt-5">
+<section class="mt-5 container mx-auto">
     <h2>My Projects</h2>
     <ul class="">
         <li><a href="https://housingeditor.com" target="_blank"><b>HousingEditor</b></a> An all-in-one Hypixel Housing tool-kit.
@@ -86,7 +86,7 @@ const MY_TIME_PRETTY = Intl.DateTimeFormat('en-US', {
         </li>
     </ul>
 </section>
-<section class="mt-5">
+<section class="mt-5 container mx-auto">
     <h2>My Socials</h2>
     <ul class="">
         <li>GitHub: <a href="https://github.com/ImaDoofus" target="_blank">ImaDoofus</a> </li>
@@ -95,7 +95,7 @@ const MY_TIME_PRETTY = Intl.DateTimeFormat('en-US', {
         <li>Discord: @mobspawner</li>
     </ul>
 </section>
-<section class="mt-5">
+<section class="mt-5 container mx-auto">
     <h2>Core Skills (programming)</h2>
     <ul class="">
         <li><b>Languages:</b> TypeScript, HTML/CSS, Rust, Python</li>
@@ -103,4 +103,4 @@ const MY_TIME_PRETTY = Intl.DateTimeFormat('en-US', {
         <li><b>Other:</b> Three.js, MongoDB, ChatTriggers</li>
     </ul>
 </section>
-<footer class="mt-5"><p>© {new Date().getFullYear()} ImaDoofus</p></footer>
+<footer class="mt-5 container mx-auto"><p>© {new Date().getFullYear()} ImaDoofus</p></footer>

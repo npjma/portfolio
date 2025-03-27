@@ -116,31 +116,30 @@ function renderOverlay() {
   }
 </script>
 
-<div class="w-full h-full flex flex-col items-center justify-center gap-2">
-    <div class="flex w-full gap-2">
+<div class="w-full flex flex-col gap-2 h-full">
+    <div class="grid grid-rows-2 grid-cols-8 w-full gap-1 md:gap-2 md:flex">
         {#each COLORS as color, index}
-            <button onclick={() => colorSelection = index} role="radio" aria-checked={colorSelection === index} class="flex-grow w-full aspect-square aria-checked:border-white border-2 border-gray-600"
+            <button onclick={() => colorSelection = index} role="radio" aria-checked={colorSelection === index} class="md:flex-grow w-full aspect-square aria-checked:border-white border-2 border-gray-600"
                  style="background-color: #{color.toString(16).padStart(6, '0')};" aria-label="Select color {index} {color.toString(16).padStart(6, '0')}" title="Select color" disabled={colorSelection === index}></button>
         {/each}
     </div>
-    <div class="relative w-full border-gray-600 border-2 h-full">
-        <div bind:this={panzoomElem} class="p-64 w-full">
-            <div class="relative cursor-crosshair">
+    <div class="relative w-full border-gray-600 border-2 flex-grow">
+        <div bind:this={panzoomElem} class="p-8 md:p-64 w-full flex-grow">
+            <div class="relative">
                 <canvas bind:this={canvas} class="w-full" width={THUMBNAIL_WIDTH} height={THUMBNAIL_HEIGHT} style="image-rendering: pixelated;"></canvas>
-                <canvas onmousemove={handleMouseMove} onclick={handleClick} bind:this={overlayCanvas} class="absolute top-0 left-0 z-20 w-full" width={THUMBNAIL_WIDTH} height={THUMBNAIL_HEIGHT} style="image-rendering: pixelated;"></canvas>
+                <canvas onmousemove={handleMouseMove} onclick={handleClick} bind:this={overlayCanvas} class="absolute top-0 left-0 z-10 w-full cursor-crosshair" width={THUMBNAIL_WIDTH} height={THUMBNAIL_HEIGHT} style="image-rendering: pixelated;"></canvas>
             </div>
         </div>
-
-    {#if $cooldownTimer > 0}
-      <div class="absolute bottom-0 left-0 font-bold text-white bg-black px-2 select-none z-10">
-        <p class="text-xl">Cooldown {Math.floor($cooldownTimer / 100) / 10}s</p>
-      </div>
-    {/if}
-    {#if !$isConnected}
-      <div class="absolute top-0 left-0 w-full h-full bg-black opacity-50 flex flex-col items-center justify-center text-white select-none">
-        <p class="text-6xl font-bold">Disconnected</p>
-        <p>See connection status.</p>
-      </div>
-    {/if}
+        {#if $cooldownTimer > 0}
+        <div class="absolute bottom-0 left-0 font-bold text-white bg-black px-2 select-none z-10">
+            <p class="text-xl">Cooldown {Math.floor($cooldownTimer / 100) / 10}s</p>
+        </div>
+        {/if}
+        {#if !$isConnected}
+        <div class="absolute top-0 left-0 w-full h-full bg-black opacity-50 flex flex-col items-center justify-center text-white select-none">
+            <p class="text-6xl font-bold">Disconnected</p>
+            <p>See connection status.</p>
+        </div>
+        {/if}
   </div>
 </div>
