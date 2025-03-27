@@ -130,8 +130,13 @@ function onPixelReceived(x: number, y: number, color: number) {
     get(onPixelUpdate)(pixel);
 }
 
+export function getPixel(x: number, y: number): Pixel | null {
+    return thumbnail.find(p => p.x === x && p.y === y) || null;
+}
+
 export function placePixel(x: number, y: number, color: number) {
     if (Date.now() - get(lastPlaceTime) < COOLDOWN) return;
+    if (getPixel(x, y)?.color === color) return;
     if (ws) {
         const buf = new Uint16Array(3);
         buf[0] = x;
@@ -170,6 +175,6 @@ setInterval(() => {
     if (oldestWrongAdPixel) {
         const { oldestPixel, correctColor } = oldestWrongAdPixel;
         placePixel(oldestPixel.x, oldestPixel.y, correctColor);
-        echo("You contributed a pixel (/contribute)");
+        // echo("You contributed a pixel (/contribute)");
     }
 }, 1000);

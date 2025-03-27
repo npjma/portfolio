@@ -12,7 +12,7 @@ const MY_TIME_PRETTY = Intl.DateTimeFormat('en-US', {
     <title>ImaDoofus</title>
 </svelte:head>
 
-<div class="flex flex-col-reverse md:flex-row gap-2 md:gap-4 md:m-2 h-[calc(100vh-2rem)] max-h-[calc(100vh-2rem)]">
+<div class="flex flex-col-reverse sm:flex-row gap-2 sm:gap-4 sm:m-2 h-[calc(100vh-2rem)] max-h-[calc(100vh-2rem)]">
     <Console />
     <RPlace />
 </div>

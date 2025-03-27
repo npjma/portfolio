@@ -1,16 +1,33 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { processChatMessage, chatHistory, connect } from "./chat";
+    import { processChatMessage, chatHistory, connect, onReceiveChatMessage } from "./chat";
     import { thumbnailStatus } from "./rplace.svelte.ts";
 
     let input = "";
     let inputRef: HTMLInputElement;
   
+    let doAutoScroll = true;
     onMount(() => {
-      inputRef.focus();
-connect();
+        inputRef.focus();
+        connect();
+        onReceiveChatMessage.set(autoScroll)
     });
+
+    function autoScroll() {
+      if (inputRef) {
+        inputRef.scrollIntoView({ behavior: "smooth", block: "end" });
+      }
+    }
   
+    function handleScroll(event: Event) {
+      const target = event.target as HTMLElement;
+      if (target.scrollTop + target.clientHeight >= target.scrollHeight) {
+        doAutoScroll = true;
+      } else {
+        doAutoScroll = false;
+      }
+    }
+
     function handleInput(event) {
       if (event.key === "Enter" && input.trim() !== "") {
         processChatMessage(input.trim());
@@ -27,6 +44,6 @@ connect();
     {#each $chatHistory as line, index}
         <p>&gt; <span>{line}</span></p>
     {/each}
-    <input bind:value={input} on:keydown={handleInput} bind:this={inputRef} class="bg-black border-0 outline-0 w-full cursor-pointer" />
+    <input bind:value={input} onkeydown={handleInput} onscroll={handleScroll} bind:this={inputRef} class="bg-black border-0 outline-0 w-full cursor-pointer" />
     </label>
 </div>

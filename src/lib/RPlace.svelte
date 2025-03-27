@@ -69,7 +69,7 @@ function renderOverlay() {
     onPixelUpdate.set(drawPixel);
 
     const panzoom = Panzoom(panzoomElem, {
-        maxScale: 5,
+        maxScale: 6,
         minScale: 1.0,
         contain: 'outside'
     });
@@ -114,6 +114,7 @@ function renderOverlay() {
     }
     placePixel(x, y, colorSelection);
   }
+
 </script>
 
 <div class="w-full flex flex-col gap-2 h-full">
@@ -123,12 +124,15 @@ function renderOverlay() {
                  style="background-color: #{color.toString(16).padStart(6, '0')};" aria-label="Select color {index} {color.toString(16).padStart(6, '0')}" title="Select color" disabled={colorSelection === index}></button>
         {/each}
     </div>
-    <div class="relative w-full border-gray-600 border-2 flex-grow">
-        <div bind:this={panzoomElem} class="p-8 md:p-64 w-full flex-grow">
+    <div class="relative w-full h-full border-gray-600 border-2 flex-grow">
+        <div bind:this={panzoomElem} class="p-8 xs:p-64 w-full h-full flex-grow">
             <div class="relative">
-                <canvas bind:this={canvas} class="w-full" width={THUMBNAIL_WIDTH} height={THUMBNAIL_HEIGHT} style="image-rendering: pixelated;"></canvas>
-                <canvas onmousemove={handleMouseMove} onclick={handleClick} bind:this={overlayCanvas} class="absolute top-0 left-0 z-10 w-full cursor-crosshair" width={THUMBNAIL_WIDTH} height={THUMBNAIL_HEIGHT} style="image-rendering: pixelated;"></canvas>
+                <canvas bind:this={canvas} class="w-full h-full" width={THUMBNAIL_WIDTH} height={THUMBNAIL_HEIGHT} style="image-rendering: pixelated;"></canvas>
+                <canvas onmousemove={handleMouseMove} onclick={handleClick} oncontextmenu={(e) => e.preventDefault()} bind:this={overlayCanvas} class="absolute top-0 left-0 z-10 w-full h-full cursor-crosshair" width={THUMBNAIL_WIDTH} height={THUMBNAIL_HEIGHT} style="image-rendering: pixelated;"></canvas>
             </div>
+        </div>
+        <div class="absolute top-2 left-2 font-bold text-white bg-black px-2 select-none z-10">
+            <p class="text-xl">x: {mouseX} y: {mouseY}</p>
         </div>
         {#if $cooldownTimer > 0}
         <div class="absolute bottom-0 left-0 font-bold text-white bg-black px-2 select-none z-10">

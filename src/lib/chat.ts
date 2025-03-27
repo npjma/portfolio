@@ -1,8 +1,9 @@
-import { writable } from "svelte/store";
+import { get, writable } from "svelte/store";
 import { autoContribute } from "./rplace.svelte.ts";
 
 export const username = writable<string>("");
 export const chatHistory = writable<string[]>(["Welcome to 502 Team chat! Type '/help' for a list of commands."]);
+export const onReceiveChatMessage = writable<(message: string) => void>((_message) => {});
 
 export function processChatMessage(chatMessage: string) {
     if (chatMessage.startsWith('/')) {
@@ -63,6 +64,26 @@ function processCommand(commandText: string) {
                 response = ["Usage: /username [newName]"];
             }
             break;
+
+        case '/login':
+            if (args) {
+                const password = args.split(' ')[0];
+                response = ["Attempting to login..."];
+                sendLogin(password);
+            } else {
+                response = ["Usage: /login [password]"];
+            }
+            break;
+
+        case '/ban':
+            if (args) {
+                const banUsername = args.split(' ')[0];
+                response = [`Attempting to ban user: ${banUsername}...`];
+                sendBanUser(banUsername);
+            } else {
+                response = ["Usage: /ban [username]"];
+            }
+            break;
     
         default:
             response = [`Unknown command: ${command}. Type '/help' for a list of commands.`];
@@ -80,6 +101,16 @@ function isConnectedToChat() {
     return ws !== null && ws.readyState === WebSocket.OPEN;
 }
 
+function sendLogin(password: string) {
+    if (!ws || !isConnectedToChat()) return notConnected();
+    ws.send(JSON.stringify({ type: "login_admin", password }));
+}
+
+function sendBanUser(username: string) {
+    if (!ws || !isConnectedToChat()) return notConnected();
+    ws.send(JSON.stringify({ type: "ban_user", username }));
+}
+
 function sendChat(message: string) {
     if (!ws || !isConnectedToChat()) return notConnected();
     ws.send(JSON.stringify({ type: "chat_message", message }));
@@ -87,6 +118,7 @@ function sendChat(message: string) {
 
 function receiveChat(username: string, message: string) {
     chatHistory.update(history => [...history, `<${username}> ${message}`]);
+    get(onReceiveChatMessage)(message);
 }
 
 function changeName(username: string) {
@@ -103,8 +135,9 @@ function receiveUsernameChange(newUsername: string) {
     echo(`Your username has been changed to ${newUsername}.`);
 }
 
-const WS_URL = "https://ws.imadoof.us/ws";
-// const WS_URL = "http://127.0.0.1:8000/ws";
+
+// const WS_URL = "https://ws.imadoof.us/ws";
+const WS_URL = "http://127.0.0.1:8000/ws";
 
 let ws: WebSocket | null = null;
 
