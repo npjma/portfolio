@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { processChatMessage, chatHistory, connect, onReceiveChatMessage } from "./chat";
+    import { processChatMessage, chatHistory, onReceiveChatMessage } from "./chat";
     import { thumbnailStatus } from "./rplace.svelte.ts";
 
     let input = "";
@@ -9,7 +9,6 @@
     let doAutoScroll = true;
     onMount(() => {
         inputRef.focus();
-        connect();
         onReceiveChatMessage.set(autoScroll)
     });
 

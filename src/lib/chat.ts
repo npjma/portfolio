@@ -155,3 +155,10 @@ export function connect() {
         else if (message.type === "change_username") receiveUsernameChange(message.username);
     };
 }
+
+setInterval(() => {
+    if (!ws || ws.readyState !== WebSocket.OPEN) {
+        echo("Attempting to reconnect to chat server...");
+        connect();
+    }
+}, 1000 * 2);
