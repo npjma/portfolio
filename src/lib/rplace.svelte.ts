@@ -33,7 +33,7 @@ const AD_PIXELS = [
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
 ]
 const AD_X = 0;
-const AD_Y = 48;
+const AD_Y = 101;
 const AD_WIDTH = AD_PIXELS[0].length;
 const AD_HEIGHT = AD_PIXELS.length;
 
