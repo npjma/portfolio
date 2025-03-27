@@ -1,7 +1,7 @@
 import { get, writable } from "svelte/store";
 import { echo, username } from "./chat";
 
-const WS_URL = "wss://ytdraws.onrender.com";
+const WS_URL = "wss://ytdraws.win";
 const COOLDOWN = 2500;
 
 export const cooldownTimer = writable<number>(COOLDOWN);
@@ -14,7 +14,7 @@ export const isConnected = writable<boolean>(false);
 export const autoContribute = writable<boolean>(true);
 
 const thumbnail: Pixel[] = [];
-export const onPixelUpdate = writable<(pixel: Pixel) => void>();
+export const onPixelUpdate = writable<(pixel: Pixel) => void>((_pixel) => {});
 
 export type Pixel = {
   x: number;
@@ -170,6 +170,6 @@ setInterval(() => {
     if (oldestWrongAdPixel) {
         const { oldestPixel, correctColor } = oldestWrongAdPixel;
         placePixel(oldestPixel.x, oldestPixel.y, correctColor);
-        echo("Contributed a pixel (/contribute to toggle)");
+        echo("You contributed a pixel (/contribute)");
     }
 }, 1000);

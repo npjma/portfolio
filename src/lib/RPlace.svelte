@@ -1,7 +1,9 @@
 <script lang="ts">
 import { onMount } from "svelte";
 import { THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT, onPixelUpdate, isConnected, placePixel, cooldownTimer, type Pixel } from './rplace.svelte.ts';
-  import { username } from "./chat.js";
+import { echo, username } from "./chat.js";
+import * as panzoomDefault from "@panzoom/panzoom";
+const Panzoom = panzoomDefault.default;
 
 const COLORS = [
   0xFFFFFF, // White
@@ -30,13 +32,16 @@ let overlayCtx: CanvasRenderingContext2D | null = null;
 
 let colorSelection = $state(0);
 
+let panzoomElem: HTMLElement | null = null;
+
+let mouseX = 0;
+let mouseY = 0;
+
 function renderOverlay() {
     requestAnimationFrame(renderOverlay);
 
     if (!overlayCtx) return;
     
-    overlayCtx.clearRect(0, 0, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT);
-
     if (!$isConnected) {
         // overlayCtx.fillStyle = 'rgba(0, 0, 0, 0.2)'; // Semi-transparent black
         // overlayCtx.fillRect(0, 0, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT);
@@ -45,6 +50,11 @@ function renderOverlay() {
         // overlayCtx.fillText('Not Connected', 10, 30); // Overlay text
         return;
     }
+
+    overlayCtx.clearRect(0, 0, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT);
+    overlayCtx.fillStyle = `#${COLORS[colorSelection].toString(16).padStart(6, '0')}33`;
+    overlayCtx.fillRect(0, mouseY, THUMBNAIL_WIDTH, 1);
+    overlayCtx.fillRect(mouseX, 0, 1, THUMBNAIL_HEIGHT);
 }
 
 onMount(() => {
@@ -61,6 +71,15 @@ onMount(() => {
     }
 
     onPixelUpdate.set(drawPixel);
+
+    const panzoom = Panzoom(panzoomElem, {
+        maxScale: 5,
+        minScale: 1.0,
+        contain: 'outside'
+    });
+    panzoom.zoom(1.2)
+
+    panzoomElem.parentElement.addEventListener('wheel', panzoom.zoomWithWheel)
 });
 
 function drawPixel(pixel: Pixel) {
@@ -72,13 +91,8 @@ function drawPixel(pixel: Pixel) {
 function handleMouseMove(event) {
     if (!overlayCtx) return;
     const rect = overlayCanvas.getBoundingClientRect();
-    const x = Math.floor((event.clientX - rect.left) / (rect.width / THUMBNAIL_WIDTH));
-    const y = Math.floor((event.clientY - rect.top) / (rect.height / THUMBNAIL_HEIGHT));
-    
-    overlayCtx.clearRect(0, 0, THUMBNAIL_WIDTH, THUMBNAIL_HEIGHT);
-    overlayCtx.fillStyle = 'rgba(100, 100, 100, 0.5)';
-    overlayCtx.fillRect(0, y, THUMBNAIL_WIDTH, 1);
-    overlayCtx.fillRect(x, 0, 1, THUMBNAIL_HEIGHT);
+    mouseX = Math.floor((event.clientX - rect.left) / (rect.width / THUMBNAIL_WIDTH));
+    mouseY = Math.floor((event.clientY - rect.top) / (rect.height / THUMBNAIL_HEIGHT));
 }
 
 
@@ -103,16 +117,20 @@ function handleClick(event) {
 }
 </script>
 
-<div class="w-full flex flex-col items-center justify-center gap-2">
+<div class="w-full h-full flex flex-col items-center justify-center gap-2">
     <div class="flex w-full gap-2">
         {#each COLORS as color, index}
             <button onclick={() => colorSelection = index} role="radio" aria-checked={colorSelection === index} class="flex-grow w-full aspect-square aria-checked:border-white border-2 border-gray-600"
                  style="background-color: #{color.toString(16).padStart(6, '0')};" aria-label="Select color {index} {color.toString(16).padStart(6, '0')}" title="Select color" disabled={colorSelection === index}></button>
         {/each}
     </div>
-    <div class="relative w-full border-gray-600 border-2">
-        <canvas bind:this={canvas} class="w-full" width={THUMBNAIL_WIDTH} height={THUMBNAIL_HEIGHT} style="image-rendering: pixelated;"></canvas>
-        <canvas onmousemove={handleMouseMove} onclick={handleClick} bind:this={overlayCanvas} class="absolute top-0 left-0 w-full" width={THUMBNAIL_WIDTH} height={THUMBNAIL_HEIGHT} style="image-rendering: pixelated;"></canvas>
+    <div class="relative w-full border-gray-600 border-2 h-full">
+        <div bind:this={panzoomElem} class="p-64 w-full">
+            <div class="relative cursor-crosshair">
+                <canvas bind:this={canvas} class="w-full" width={THUMBNAIL_WIDTH} height={THUMBNAIL_HEIGHT} style="image-rendering: pixelated;"></canvas>
+                <canvas onmousemove={handleMouseMove} onclick={handleClick} bind:this={overlayCanvas} class="absolute top-0 left-0 z-20 w-full" width={THUMBNAIL_WIDTH} height={THUMBNAIL_HEIGHT} style="image-rendering: pixelated;"></canvas>
+            </div>
+        </div>
 
         {#if $cooldownTimer > 0}
             <div class="absolute bottom-0 left-0 font-bold text-white bg-black px-2 select-none z-10">

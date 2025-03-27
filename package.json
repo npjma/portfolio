@@ -25,6 +25,7 @@
 		"vite": "^6.0.0"
 	},
 	"dependencies": {
+		"@panzoom/panzoom": "^4.6.0",
 		"@sveltejs/adapter-cloudflare": "^5.0.3",
 		"highlight.js": "^11.11.1"
 	}

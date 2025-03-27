@@ -13,9 +13,9 @@ const MY_TIME_PRETTY = Intl.DateTimeFormat('en-US', {
 </svelte:head>
 
 <header class="mx-4">
-    <h1>502 TEAM</h1>
-    <h2>THIS IS GOING TO BE A HUGE WIN, FOLKS</h2>
-    <p>The YouTube thumbnail website has been giving 502 errors. So I (imadoof.us) made a new site that won't kick you, if you use this site you will automatically contribute to the url in the bottom left of the thumbnail.</p>
+        <h1>502 TEAM</h1>
+        <h2>THIS IS GOING TO BE A HUGE WIN, FOLKS</h2>
+        <p>The YouTube thumbnail website has been giving 502 errors. So I (imadoof.us) made a new site that won't kick you, if you use this site you will automatically contribute to the url in the bottom left of the thumbnail.</p>
     <details class="shadow rounded-lg">
         <summary class="cursor-pointer font-semibold p-4 rounded-l ease-in-out text-lg">What is the 502 Team?</summary>
         <enhanced:img src="/static/502.png" alt="502 error" class="float-right" />
@@ -43,7 +43,7 @@ const MY_TIME_PRETTY = Intl.DateTimeFormat('en-US', {
     </details>
 </header>
 
-<div class="flex flex-col-reverse md:flex-row gap-2 md:gap-4 md:px-4">
+<div class="flex flex-col-reverse md:flex-row gap-2 md:gap-4 md:p-4 h-screen border-2 border-gray-600">
     <Console />
     <RPlace />
 </div>
