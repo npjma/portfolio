@@ -69,7 +69,7 @@ function renderOverlay() {
     onPixelUpdate.set(drawPixel);
 
     const panzoom = Panzoom(panzoomElem, {
-        maxScale: 6,
+        maxScale: 10,
         minScale: 1.0,
         contain: 'outside'
     });
