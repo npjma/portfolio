@@ -35,7 +35,7 @@
     }
   </script>
   
-<div class="flex flex-col max-w-lg gap-2 max-h-64 sm:h-full font-mono">
+<div class="flex flex-col max-w-lg gap-2 max-h-64 sm:h-full sm:max-h-full font-mono">
     <div class="bg-black text-white p-2 border-2 border-gray-600">
     {$thumbnailStatus}
     </div>
