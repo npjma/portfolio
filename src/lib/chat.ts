@@ -3,7 +3,7 @@ import { autoContribute } from "./rplace.svelte.ts";
 
 export const username = writable<string>("");
 export const chatHistory = writable<string[]>(["Welcome to 502 Team chat! Type '/help' for a list of commands."]);
-export const onReceiveChatMessage = writable<(message: string) => void>((_message) => {});
+export const onReceiveMessage = writable<(message: string) => void>((_message) => {});
 
 export function processChatMessage(chatMessage: string) {
     if (chatMessage.startsWith('/')) {
@@ -91,10 +91,12 @@ function processCommand(commandText: string) {
     }
     
     chatHistory.update(history => [...history, `${commandText}`, ...response]);
+    get(onReceiveMessage)(response.join('\n'));
 }
 
 export function echo(message: string) {
     chatHistory.update(history => [...history, message]);
+    get(onReceiveMessage)(message);
 }
 
 function isConnectedToChat() {
@@ -118,7 +120,7 @@ function sendChat(message: string) {
 
 function receiveChat(username: string, message: string) {
     chatHistory.update(history => [...history, `<${username}> ${message}`]);
-    get(onReceiveChatMessage)(message);
+    get(onReceiveMessage)(message);
 }
 
 function changeName(username: string) {
