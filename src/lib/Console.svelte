@@ -42,7 +42,7 @@ function handleInput(event) {
     </div>
     <div onscroll={handleScroll} bind:this={chatContainer} class="bg-black text-white p-2 overflow-y-auto border-2 border-gray-600 flex-grow flex flex-col">
       {#each $chatHistory as line, index}
-          <MinecraftText text={"&7> " + line} class="text-sm" />
+          <MinecraftText text={"&7> &f" + line} class="text-sm" />
       {/each}
     </div>
     <input bind:value={input} onkeydown={handleInput} bind:this={inputRef} class="bg-black text-white p-2 border-2 border-gray-600 outline-0 w-full cursor-pointer" placeholder=">" />

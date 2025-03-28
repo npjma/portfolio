@@ -21,3 +21,13 @@
 		@apply pl-5;
 	}
 }
+
+@font-face {
+	font-family: "minecraft";
+	src: local(""), url("/fonts/minecraftio.woff2") format("woff2");
+}
+
+@theme {
+	--color-minecraft-sky: #78a7ff;
+	--font-minecraft: "minecraft";
+}
