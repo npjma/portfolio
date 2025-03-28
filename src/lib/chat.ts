@@ -138,8 +138,8 @@ function receiveUsernameChange(newUsername: string) {
 }
 
 
-// const WS_URL = "https://ws.imadoof.us/ws";
-const WS_URL = "http://localhost:8000/ws";
+const WS_URL = "https://ws.imadoof.us/ws";
+// const WS_URL = "http://localhost:8000/ws";
 
 let ws: WebSocket | null = null;
 
