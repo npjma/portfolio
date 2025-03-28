@@ -119,7 +119,7 @@ function sendChat(message: string) {
 }
 
 function receiveChat(username: string, message: string) {
-    chatHistory.update(history => [...history, `<${username}> ${message}`]);
+    chatHistory.update(history => [...history, `&7<${username}&7> ${message}`]);
     get(onReceiveMessage)(message);
 }
 
@@ -138,8 +138,8 @@ function receiveUsernameChange(newUsername: string) {
 }
 
 
-const WS_URL = "https://ws.imadoof.us/ws";
-// const WS_URL = "http://127.0.0.1:8000/ws";
+// const WS_URL = "https://ws.imadoof.us/ws";
+const WS_URL = "http://127.0.0.1:8000/ws";
 
 let ws: WebSocket | null = null;
 
