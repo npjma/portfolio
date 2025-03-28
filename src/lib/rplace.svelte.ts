@@ -153,7 +153,8 @@ export function placePixel(x: number, y: number, color: number) {
 }
 
 setInterval(() => {
-    if (!get(isConnected)) {
+    const tryingToConnect = ws && ws.readyState === WebSocket.CONNECTING;
+    if (!(get(isConnected) || tryingToConnect)) {
         thumbnailStatus.set("Connecting to thumbnail server...");
         connect();
     }
