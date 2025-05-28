@@ -1,18 +1,18 @@
 <script>
-import Console from '../lib/Console.svelte';
-import RPlace from '../lib/RPlace.svelte';
+// import Console from '../lib/Console.svelte';
+// import RPlace from '../lib/RPlace.svelte';
 
-const MY_TIME_PRETTY = Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Denver',
-    hour: 'numeric',
-}).format(new Date());
+// const MY_TIME_PRETTY = Intl.DateTimeFormat('en-US', {
+//     timeZone: 'America/Denver',
+//     hour: 'numeric',
+// }).format(new Date());
 </script>
 
 <svelte:head>
     <title>ImaDoofus</title>
 </svelte:head>
 
-<div class="flex flex-col-reverse sm:flex-row gap-2 sm:gap-4 sm:m-2 h-[calc(100vh-2rem)] max-h-[calc(100vh-2rem)]">
+<!-- <div class="flex flex-col-reverse sm:flex-row gap-2 sm:gap-4 sm:m-2 h-[calc(100vh-2rem)] max-h-[calc(100vh-2rem)]">
     <Console />
     <RPlace />
 </div>
@@ -48,7 +48,7 @@ const MY_TIME_PRETTY = Intl.DateTimeFormat('en-US', {
             <span class="text-blue-600 font-bold">DRAW THE 502</span>. MAKE IT <span class="text-blue-600 font-bold">HUGE</span>. LET 'EM KNOW.
         </p>
     </details>
-</header>
+</header> -->
 
 <header class="mt-5 container mx-auto">
     <h1>Hi! I'm Roman.</h1>
