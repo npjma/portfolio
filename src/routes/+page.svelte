@@ -2,10 +2,10 @@
 // import Console from '../lib/Console.svelte';
 // import RPlace from '../lib/RPlace.svelte';
 
-// const MY_TIME_PRETTY = Intl.DateTimeFormat('en-US', {
-//     timeZone: 'America/Denver',
-//     hour: 'numeric',
-// }).format(new Date());
+const MY_TIME_PRETTY = Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Denver',
+    hour: 'numeric',
+}).format(new Date());
 </script>
 
 <svelte:head>
