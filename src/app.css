@@ -1,16 +1,15 @@
 @import "tailwindcss";
+@plugin "daisyui";
 
 @layer base {
 	h1 {
 		@apply text-5xl;
 		@apply font-bold;
-		@apply mb-5;
 	}
 
 	h2 {
 		@apply text-xl;
 		@apply font-semibold;
-		@apply mb-3;
 	}
 
 	a {
