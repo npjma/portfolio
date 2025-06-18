@@ -75,7 +75,7 @@ export function convertNBStoHTSL(song: NBSSong): { htsl: HTSLOutput, functionCou
   if (get(removeSameTickNotes)) {
     const seen = new Set();
     notes = notes.filter((note) => {
-      const identifier = `${note.tick}-${note.instrument}-${note.key}`;
+      const identifier = `${note.tick}-${note.instrument}-${note.key}-${note.pitch}`;
       if (seen.has(identifier)) {
         return false;
       }
