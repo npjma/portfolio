@@ -226,15 +226,15 @@ function getInstrumentFromNBS(instrument) {
     case 15:
       return "block.note_block.pling";
     case 16:
-      return "block.glass.break";
+      return "entity.firework_rocket.large_blast";
     case 17:
-      return "entity.experience_orb.pickup";
+      return "block.sand.break";
     case 18:
       return "block.lava.extinguish";
     case 19:
-      return "entity.generic.explode";
+      return "entity.firework_rocket.large_blast";
     case 20:
-      return "entity.firework.blast_far";
+      return "entity.firework_rocket.large_blast";
 
     default:
       return `yubbaro${instrument}`;
