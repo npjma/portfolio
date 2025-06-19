@@ -21,6 +21,9 @@
 	}
 }
 
+
+/* dark:bg-[#0a0a0b] bg-[#F4F5FA]  */
+
 @font-face {
 	font-family: "minecraft";
 	src: local(""), url("/fonts/minecraftio.woff2") format("woff2");

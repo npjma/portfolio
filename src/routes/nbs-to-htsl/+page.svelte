@@ -1,6 +1,6 @@
 <script lang="ts">
 import Icon from '@iconify/svelte'
-import { loadNBSFile, convertNBStoHTSL, type NBSSong, type HTSLOutput, removeSameTickNotes, functionPrefix, addDebugInfo, playConditon } from "../../lib/nbs_to_htsl"
+import { loadNBSFile, convertNBStoHTSL, type NBSSong, type HTSLOutput, removeSameTickNotes, functionPrefix, addDebugInfo, playConditon, customInstruments } from "../../lib/nbs_to_htsl"
 
 let filename = $state('No file selected');
 let nbsFile: string | ArrayBuffer | null = $state(null);
@@ -93,9 +93,7 @@ function selectSong(e: Event) {
 </header>
 
 <div class="mt-5 container mx-auto flex gap-2 md:flex-row flex-col">
-  <div class="h-screen max-h-[calc(100vh-16rem)]">
-    {@render Settings()}
-  </div>
+  {@render Settings()}
   <div class="flex flex-col gap-4 flex-1">
     {@render SongInfo()}
     {@render HTSLOutput()}
@@ -103,7 +101,7 @@ function selectSong(e: Event) {
 </div>
 
 {#snippet Settings()}
-<section class="bg-base-100 p-4 rounded-box shadow-md flex flex-col gap-4 max-w-sm w-sm">
+<section class="bg-base-100 p-4 rounded-box shadow-md flex flex-col gap-4 max-w-sm w-sm h-fit">
 {@render UploadNBS()}
 
 <div class="divider my-0">OR</div>
@@ -137,6 +135,22 @@ function selectSong(e: Event) {
   <input type="text" placeholder="e.x. var music == 1" bind:value={$playConditon} />
 </label>
 
+{#if $customInstruments.length > 0}
+<fieldset class="fieldset">
+  <legend class="fieldset-legend">Custom Instruments</legend>
+  <ul class="flex flex-col gap-2 max-h-48 overflow-y-auto">
+    {#each $customInstruments as instrument, index}
+    <li class="flex items-center gap-2">
+      <span>{instrument.id}</span>
+      <label class="input">
+        <span class="label">{instrument.name}</span>
+        <input type="text" placeholder="block.note_block.harp" bind:value={instrument.sound} />
+      </label>
+    </li>
+    {/each}
+  </ul>
+</fieldset>
+{/if}
 
 <label class="label">
   <input type="checkbox" class="checkbox" bind:checked={$removeSameTickNotes} />
@@ -154,7 +168,7 @@ function selectSong(e: Event) {
   </div>
 </label>
 
-<button class="btn btn-primary mt-auto" disabled={!song} onclick={convert}>Convert</button>
+<button class="btn btn-primary mt-4" disabled={!song} onclick={convert}>Convert</button>
 </section>
 {/snippet}
 

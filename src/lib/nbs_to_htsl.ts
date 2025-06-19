@@ -1,3 +1,4 @@
+import { read } from '$app/server';
 import { info, error, success } from './toast.ts';
 import { get, writable } from 'svelte/store';
 
@@ -44,6 +45,13 @@ export type NBSHeader = {
   loopStartTick: number;
 }
 
+type Layer = {
+  name: string;
+  locked: number;
+  volume: number;
+  stereo: number;
+}
+
 export function loadNBSFile(fileData): NBSSong | undefined {
   const view = new NBSView(fileData);
   const firstTwoBytes = view.readShort();
@@ -55,6 +63,12 @@ export function loadNBSFile(fileData): NBSSong | undefined {
   try {
     const header = readHeader(view);
     const notes = readNotes(view);
+    const dummy = readLayers(view, header.layerCount);
+    const instruments = readInstruments(view);
+    customInstruments.set(instruments);
+    if (instruments.length > 0) {
+      info("Custom instruments detected.", { duration: 5000 });
+    }
     const song: NBSSong = {
       header,
       notes
@@ -191,54 +205,50 @@ function readNotes(view): NBSNote[] {
   return notes;
 }
 
-function getInstrumentFromNBS(instrument) {
-  switch (instrument) {
-    case 0:
-      return "block.note_block.harp";
-    case 1:
-      return "block.note_block.bass";
-    case 2:
-      return "block.note_block.basedrum";
-    case 3:
-      return "block.note_block.snare";
-    case 4:
-      return "Note Sticks";
-    case 5:
-      return "block.note_block.guitar";
-    case 6:
-      return "block.note_block.flute";
-    case 7:
-      return "block.note_block.bell";
-    case 8:
-      return "block.note_block.chime";
-    case 9:
-      return "block.note_block.xylophone";
-    case 10:
-      return "block.note_block.iron_xylophone";
-    case 11:
-      return "block.note_block.cow_bell";
-    case 12:
-      return "block.note_block.didgeridoo";
-    case 13:
-      return "block.note_block.bit";
-    case 14:
-      return "block.note_block.banjo";
-    case 15:
-      return "block.note_block.pling";
-    case 16:
-      return "entity.firework_rocket.large_blast";
-    case 17:
-      return "block.sand.break";
-    case 18:
-      return "block.lava.extinguish";
-    case 19:
-      return "entity.firework_rocket.large_blast";
-    case 20:
-      return "entity.firework_rocket.large_blast";
+type Instrument = {
+  id: number;
+  sound: string;
+}
+type CustomInstrument = {
+  id: number;
+  sound: string;
+  name: string;
+  soundFile: string;
+  soundKey: number;
+  pressPianoKey: number;
+}
 
-    default:
-      return `yubbaro${instrument}`;
-  }
+const instrument = (id: number, sound: string) => ({ id, sound });
+
+const BASE_INSTRUMENTS = [
+  instrument(0, "block.note_block.harp"),
+  instrument(1, "block.note_block.bass"),
+  instrument(2, "block.note_block.basedrum"),
+  instrument(3, "block.note_block.snare"),
+  instrument(4, "block.note_block.hat"),
+  instrument(5, "block.note_block.guitar"),
+  instrument(6, "block.note_block.flute"),
+  instrument(7, "block.note_block.bell"),
+  instrument(8, "block.note_block.chime"),
+  instrument(9, "block.note_block.xylophone"),
+  instrument(10, "block.note_block.iron_xylophone"),
+  instrument(11, "block.note_block.cow_bell"),
+  instrument(12, "block.note_block.didgeridoo"),
+  instrument(13, "block.note_block.bit"),
+  instrument(14, "block.note_block.banjo"),
+  instrument(15, "block.note_block.pling"),
+];
+
+export const customInstruments = writable<CustomInstrument[]>([]);
+
+function getInstrumentFromNBS(instrument) {
+  if (instrument < 16) return BASE_INSTRUMENTS[instrument].sound;
+  
+  const custom = get(customInstruments).find(i => i.id === instrument);
+  if (custom) return custom.sound;
+
+  error(`Instrument ${instrument} was not found, using harp instead.`);
+  return "block.note_block.harp";
 }
 
 class NBSView {
@@ -303,4 +313,36 @@ function readHeader(view): NBSHeader {
     maxLoopCount: view.readByte(),
     loopStartTick: view.readShort(),
   };
+}
+
+function readLayers(view, count: number): Layer[] {
+  const layers: Layer[] = [];
+  for (let i = 0; i < count; i++) {
+    const name = view.readString();
+    const locked = view.readByte();
+    const volume = view.readByte();
+    const stereo = view.readByte();
+    layers.push({ name, locked, volume, stereo });
+  }
+  return layers;
+}
+
+function readInstruments(view): CustomInstrument[] {
+  const instruments: CustomInstrument[] = [];
+  const customInstrumentCount = view.readByte();
+  for (let i = 0; i < customInstrumentCount; i++) {
+    const name = view.readString();
+    const soundFile = view.readString();
+    const soundKey = view.readByte();
+    const pressPianoKey = view.readByte();
+    instruments.push({
+      id: 16 + i,
+      sound: name,
+      name,
+      soundFile,
+      soundKey,
+      pressPianoKey
+    });
+  }
+  return instruments;
 }
