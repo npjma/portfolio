@@ -126,6 +126,8 @@ function createFunction(song: NBSSong, notes: NBSNote[], name: string, next?: st
     if (!isLast) {
       actions += get(playConditon).trim() ? `\n if (${get(playConditon)}) {` : "\n if () {";
     } 
+
+    let dontCountFirst = true;
     for (const [i, note] of batch.entries()) {
       const instrument = getInstrumentFromNBS(note.instrument);
       const velocity = note.velocity / 100;
@@ -137,6 +139,10 @@ function createFunction(song: NBSSong, notes: NBSNote[], name: string, next?: st
         const pause = Math.floor(diff * stretch);
         if (pause > 0) {
           actions += `\n  pause ${pause}`;
+          if (dontCountFirst) {
+            dontCountFirst = false;
+            continue;
+          }
           pauseTotal += pause;
         }
       }
