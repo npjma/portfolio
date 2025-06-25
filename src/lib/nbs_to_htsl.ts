@@ -121,7 +121,7 @@ function createFunction(song: NBSSong, notes: NBSNote[], name: string, next?: st
     let pauseTotal = 0;
 
     if (get(addDebugInfo)) {
-      actions += `\n # DEBUG: Timestamp ${(batch[0].tick * stretch / 20).toFixed(2)}s | Function ${name} | If #${++ifs}`;
+      actions += `\n // DEBUG: Timestamp ${(batch[0].tick * stretch / 20).toFixed(2)}s | Function ${name} | If #${++ifs}`;
     }
     if (!isLast) {
       actions += get(playConditon).trim() ? `\n if (${get(playConditon)}) {` : "\n if () {";
