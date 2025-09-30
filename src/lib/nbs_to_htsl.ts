@@ -169,7 +169,7 @@ function createFunction(song: NBSSong, notes: NBSNote[], name: string, next?: st
   return body;
 }
 
-const MAX_IFS = 15;
+const MAX_IFS = 25;
 const MAX_SOUNDS_IN_IF = 25;
 const MAX_NOTES_IN_FUNCTION = (MAX_IFS + 1) * MAX_SOUNDS_IN_IF;
 
