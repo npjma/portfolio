@@ -86,9 +86,13 @@ function selectSong(e: Event) {
 <header class="mt-5 container mx-auto">
   <h1>.nbs to .htsl converter</h1>
   <p class="mb-2">Convert songs from Note Block Studio (.nbs) to Housing Text Scripting Language (.htsl), so you can play them in Housing</p>
-  <div role="alert" class="alert alert-warning alert-soft">
+  <div role="alert" class="mb-2 alert alert-warning alert-soft">
     <Icon icon="mdi:alert-circle-outline" class="h-5 w-5" />
-    <span>This converter relies on a <a href="https://hypixel.net/threads/bug-pause-breaks-exit-in-conditionals.5913586/post-40938051" target="_blank" rel="noopener noreferrer">Housing bug</a> to work. If the bug is fixed, your existing songs will stop working, but I'll update the website quickly so you can reimport them.</span>
+    <span>Action behavior has <a href="https://hypixel.net/threads/housing-update-npc-types-action-improvements-and-more.5963010" target="_blank" rel="noopener noreferrer">recently changed</a>, any existing songs (generated before 9/29/25) won't work anymore.</span>
+  </div>
+  <div role="alert" class="alert alert-success alert-soft">
+    <Icon icon="mdi:check-circle-outline" class="h-5 w-5" />
+    <span>I have updated the site to the new behavior and now songs will import slightly faster!</span>
   </div>
 </header>
 
