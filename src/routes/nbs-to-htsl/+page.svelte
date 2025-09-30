@@ -92,7 +92,7 @@ function selectSong(e: Event) {
   </div>
   <div role="alert" class="alert alert-success alert-soft">
     <Icon icon="mdi:check-circle-outline" class="h-5 w-5" />
-    <span>I have updated the site to the new behavior and new songs will import slightly faster (and use 67% less function space!)</span>
+    <span>I have updated the site to the new behavior and new songs will import slightly faster (and use 40% fewer functions!)</span>
   </div>
 </header>
 
