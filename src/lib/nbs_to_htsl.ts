@@ -1,9 +1,9 @@
-import { read } from '$app/server';
 import { info, error, success } from './toast.ts';
 import { get, writable } from 'svelte/store';
 
 export const removeSameTickNotes = writable(false);
 export const addDebugInfo = writable(false);
+export const useRandomActionOptimization = writable(false);
 export const functionPrefix = writable("mysong");
 export const playConditon = writable("");
 
@@ -99,68 +99,76 @@ export function convertNBStoHTSL(song: NBSSong): { htsl: HTSLOutput, functionCou
   }
 
   const functions: string[] = [];
-  for (let i = 0; i < notes.length; i += MAX_NOTES_IN_FUNCTION) {
-    const batch = notes.slice(i, i + MAX_NOTES_IN_FUNCTION);
+  for (let i = 0; i < notes.length; i += getMaxNotesInFunction()) {
+    const notesBatch = notes.slice(i, i + getMaxNotesInFunction());
     const name = `${get(functionPrefix)}-${functions.length}`;
     const next = `${get(functionPrefix)}-${functions.length + 1}`;
-    const isLast = i + MAX_NOTES_IN_FUNCTION >= notes.length;
+    const isLast = i + getMaxNotesInFunction() >= notes.length;
 
-    const func = createFunction(song, batch, name, isLast ? undefined : next); 
+    const func = createFunction(song, notesBatch, name, isLast ? undefined : next); 
     functions.push(func);
   }
 
   return { htsl: functions.join("\n\n"), functionCount: functions.length };
 }
 
+type Batch = {
+  notes: NBSNote[];
+  kind: "normal" | "wrapped_in_if" | "wrapped_in_random";
+}
+
 function createFunction(song: NBSSong, notes: NBSNote[], name: string, next?: string): string {
   const stretch = (20 / (song.header.tempo / 100));
   let ifs = 0;
 
-  const chunk = (batch: NBSNote[], isLast: boolean) => {
+  const chunk = (batch: Batch) => {
     let actions = "";
-    let pauseTotal = 0;
 
-    if (get(addDebugInfo)) {
-      actions += `\n // DEBUG: Timestamp ${(batch[0].tick * stretch / 20).toFixed(2)}s | Function ${name} | If #${++ifs}`;
-    }
-    if (!isLast) {
-      actions += get(playConditon).trim() ? `\n if (${get(playConditon)}) {` : "\n if () {";
-    } 
+    if (get(addDebugInfo)) actions += `\n // DEBUG: Timestamp ${(batch.notes[0].tick * stretch / 20).toFixed(2)}s | Function ${name} | If #${++ifs}`;
 
-    // let dontCountFirst = true;
-    for (const [i, note] of batch.entries()) {
+    if (batch.kind === "wrapped_in_if") actions += get(playConditon).trim() ? `\n if (${get(playConditon)}) {` : "\n if () {";
+
+    for (const [i, note] of batch.notes.entries()) {
       const instrument = getInstrumentFromNBS(note.instrument);
       const velocity = note.velocity / 100;
       const pitch = keyToPitch(note.key + note.pitch / 100);
 
+      if (batch.kind === "wrapped_in_random") actions += `\n random {`;
       actions += `\n  sound "${instrument}" ${velocity} ${pitch} invokers_location`;
-      if (i < batch.length - 1) {
-        const diff = batch[i + 1].tick - note.tick;
+      if (batch.kind === "wrapped_in_random") actions += `\n }`;
+      if (i < batch.notes.length - 1) {
+        const diff = batch.notes[i + 1].tick - note.tick;
         const pause = Math.floor(diff * stretch);
         if (pause > 0) {
+          if (batch.kind === "wrapped_in_random") actions += `\n random {`;
           actions += `\n  pause ${pause}`;
-          // if (dontCountFirst) {
-          //   dontCountFirst = false;
-          //   continue;
-          // }
-          // pauseTotal += pause;
+          if (batch.kind === "wrapped_in_random") actions += `\n }`;
         }
       }
     }
-    if (!isLast) {
-      actions += get(playConditon).trim() ? "\n } else {\n  exit\n }" : "\n }";
-      // actions += `\n pause ${pauseTotal}\n`
-    }
+    if (batch.kind === "wrapped_in_if") actions += get(playConditon).trim() ? "\n } else {\n  exit\n }" : "\n }";
+
     return actions;
   }
 
   let body = `goto function "${name}"`;
 
-  for (let i = 0; i < notes.length; i += MAX_SOUNDS_IN_IF) {
-    const batch = notes.slice(i, i + MAX_SOUNDS_IN_IF);
-    const isLast = i + MAX_SOUNDS_IN_IF >= notes.length;
+  const totalBatches = Math.ceil(notes.length / MAX_SOUNDS_IN_IF);
 
-    const actions = chunk(batch, isLast);
+  for (let i = 0; i < totalBatches; i++) {
+    const isFirst = i === 0;
+    const useRandom = get(useRandomActionOptimization) && i === MAX_IFS + 1;
+    const batch = notes.slice(i * MAX_SOUNDS_IN_IF, i * MAX_SOUNDS_IN_IF + (useRandom ? Math.floor(MAX_SOUNDS_IN_IF / 2) : MAX_SOUNDS_IN_IF));
+
+    // wrapped_in_random is possible right now because limit for random actions is <= MAX_SOUNDS_IN_IF
+    // its using worst case actions (sound, pause, sound, pause) which is floor(MAX_SOUNDS_IN_IF / 2) = 12
+    // TODO: instead use as many actions as possible and add return for extras
+    const kind: Batch["kind"] =
+      isFirst ? "normal" :
+      (useRandom) ? "wrapped_in_random" :
+      "wrapped_in_if";
+
+    const actions = chunk({ notes: batch, kind });
     body += actions;
   }
 
@@ -171,7 +179,8 @@ function createFunction(song: NBSSong, notes: NBSNote[], name: string, next?: st
 
 const MAX_IFS = 25;
 const MAX_SOUNDS_IN_IF = 25;
-const MAX_NOTES_IN_FUNCTION = (MAX_IFS + 1) * MAX_SOUNDS_IN_IF;
+
+const getMaxNotesInFunction = () => (MAX_IFS + 1) * MAX_SOUNDS_IN_IF + (get(useRandomActionOptimization) ? Math.floor(MAX_SOUNDS_IN_IF / 2) : 0);
 
 // const keyToPitch = (key: number) => Math.round(2 ** ((key - 12) / 12) * 1e9) / 1e9;
 const keyToPitch = (key: number) => 2 ** ((key - 12) / 12);

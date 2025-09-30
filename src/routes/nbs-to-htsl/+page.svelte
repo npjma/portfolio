@@ -1,6 +1,6 @@
 <script lang="ts">
 import Icon from '@iconify/svelte'
-import { loadNBSFile, convertNBStoHTSL, type NBSSong, type HTSLOutput, removeSameTickNotes, functionPrefix, addDebugInfo, playConditon, customInstruments } from "../../lib/nbs_to_htsl"
+import { loadNBSFile, convertNBStoHTSL, type NBSSong, type HTSLOutput, removeSameTickNotes, functionPrefix, addDebugInfo, useRandomActionOptimization, playConditon, customInstruments } from "../../lib/nbs_to_htsl"
 
 let filename = $state('No file selected');
 let nbsFile: string | ArrayBuffer | null = $state(null);
@@ -156,10 +156,19 @@ function selectSong(e: Event) {
 </fieldset>
 {/if}
 
+
 <label class="label">
   <input type="checkbox" class="checkbox" bind:checked={$removeSameTickNotes} />
   Remove redundant notes
   <div class="tooltip" data-tip="Removes duplicate notes (instrument and key, but not volume) on the same tick. Can help reduce action size for certain songs, especially those generated from MIDI files.">
+    <Icon icon="mdi:help-circle-outline" class="h-5 w-5 ml-2" />
+  </div>
+</label>
+
+<label class="label">
+  <input type="checkbox" class="checkbox" bind:checked={$useRandomActionOptimization} />
+  Use Random Action Optimization
+  <div class="tooltip" data-tip="May slightly decrease function usage by using random actions, but requires longer import times and may slighly impact action performance.">
     <Icon icon="mdi:help-circle-outline" class="h-5 w-5 ml-2" />
   </div>
 </label>
