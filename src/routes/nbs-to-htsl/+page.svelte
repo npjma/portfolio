@@ -92,7 +92,7 @@ function selectSong(e: Event) {
   </div>
   <div role="alert" class="alert alert-success alert-soft">
     <Icon icon="mdi:check-circle-outline" class="h-5 w-5" />
-    <span>I have updated the site to the new behavior and now songs will import slightly faster!</span>
+    <span>I have updated the site to the new behavior and new songs will import slightly faster (and use 67% less function space!)</span>
   </div>
 </header>
 
@@ -217,7 +217,7 @@ function selectSong(e: Event) {
   <div class="flex justify-between items-center">
     <div class="flex justify-center items-baseline gap-2">
       <h2>HTSL Output</h2>
-      <div class="text-sm opacity-60">{lineCount} lines &bull; {functionCount} functions</div>
+      <div class="text-sm opacity-60">{lineCount} lines &bull; {functionCount} function{functionCount === 1 ? '' : 's'}</div>
     </div>
     <div>
       <button class="btn btn-sm" disabled={!htsl} onclick={() => {
