@@ -4,6 +4,8 @@ import { get, writable } from 'svelte/store';
 export const removeSameTickNotes = writable(false);
 export const addDebugInfo = writable(false);
 export const useRandomActionOptimization = writable(false);
+export const stuffActionsInsideConditional = writable(false);
+export const markConditionalsSequentially = writable(false);
 export const functionPrefix = writable("mysong");
 export const playConditon = writable("");
 
@@ -83,6 +85,8 @@ export function loadNBSFile(fileData): NBSSong | undefined {
 }
 
 export function convertNBStoHTSL(song: NBSSong): { htsl: HTSLOutput, functionCount: number } {
+  globalIfs = 0;
+
   let notes = [...song.notes];
   notes.sort((a, b) => a.tick - b.tick);
 
@@ -124,9 +128,21 @@ function createFunction(song: NBSSong, notes: NBSNote[], name: string, next?: st
   const chunk = (batch: Batch) => {
     let actions = "";
 
-    if (get(addDebugInfo)) actions += `\n // DEBUG: Timestamp ${(batch.notes[0].tick * stretch / 20).toFixed(2)}s | Function ${name} | If #${++ifs}`;
+    if (batch.kind === "wrapped_in_if") {
+      ++ifs;
+      const ifIndex = ++globalIfs;
 
-    if (batch.kind === "wrapped_in_if") actions += get(playConditon).trim() ? `\n if (${get(playConditon)}) {` : "\n if () {";
+      if (get(addDebugInfo)) actions += `\n // DEBUG: Timestamp ${(batch.notes[0].tick * stretch / 20).toFixed(2)}s | Function ${name} | If #${ifs}`;
+
+      const rawCondition = get(playConditon).trim();
+      const hasCondition = rawCondition.length > 0;
+
+      const condition = (hasCondition && get(markConditionalsSequentially))
+        ? rawCondition.replace(/\*/g, String(ifIndex))
+        : rawCondition;
+
+      actions += hasCondition ? `\n if (${condition}) {` : "\n if () {";
+    }
 
     for (const [i, note] of batch.notes.entries()) {
       const instrument = getInstrumentFromNBS(note.instrument);
@@ -146,7 +162,16 @@ function createFunction(song: NBSSong, notes: NBSNote[], name: string, next?: st
         }
       }
     }
-    if (batch.kind === "wrapped_in_if") actions += get(playConditon).trim() ? "\n } else {\n  exit\n }" : "\n }";
+
+    if (batch.kind === "wrapped_in_if") {
+      const rawCondition = get(playConditon).trim();
+      const hasCondition = rawCondition.length > 0;
+      if (hasCondition && !get(stuffActionsInsideConditional)) {
+        actions += "\n } else {\n  exit\n }";
+      } else {
+        actions += "\n }";
+      }
+    }
 
     return actions;
   }
@@ -163,11 +188,11 @@ function createFunction(song: NBSSong, notes: NBSNote[], name: string, next?: st
     // wrapped_in_random is possible right now because limit for random actions is <= MAX_SOUNDS_IN_IF
     // its using worst case actions (sound, pause, sound, pause) which is floor(MAX_SOUNDS_IN_IF / 2) = 12
     // TODO: instead use as many actions as possible and add return for extras
-    const kind: Batch["kind"] =
-      isFirst ? "normal" :
-      (useRandom) ? "wrapped_in_random" :
-      "wrapped_in_if";
-
+    const hasPlayCondition = get(playConditon).trim().length > 0;
+    const kind: Batch["kind"] = isFirst
+      ? (get(stuffActionsInsideConditional) && hasPlayCondition ? "wrapped_in_if" : "normal")
+      : (useRandom ? "wrapped_in_random" : "wrapped_in_if");
+    
     const actions = chunk({ notes: batch, kind });
     body += actions;
   }
@@ -177,7 +202,7 @@ function createFunction(song: NBSSong, notes: NBSNote[], name: string, next?: st
   return body;
 }
 
-const MAX_IFS = 25;
+const MAX_IFS = stuffActionsInsideConditional ? 24 : 25;
 const MAX_SOUNDS_IN_IF = 25;
 
 const getMaxNotesInFunction = () => (MAX_IFS + 1) * MAX_SOUNDS_IN_IF + (get(useRandomActionOptimization) ? Math.floor(MAX_SOUNDS_IN_IF / 2) : 0);
@@ -255,7 +280,7 @@ const BASE_INSTRUMENTS = [
 ];
 
 export const customInstruments = writable<CustomInstrument[]>([]);
-
+let globalIfs = 0;
 function getInstrumentFromNBS(instrument) {
   if (instrument < 16) return BASE_INSTRUMENTS[instrument].sound;
   

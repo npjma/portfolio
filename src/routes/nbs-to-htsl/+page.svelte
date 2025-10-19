@@ -1,6 +1,6 @@
 <script lang="ts">
 import Icon from '@iconify/svelte'
-import { loadNBSFile, convertNBStoHTSL, type NBSSong, type HTSLOutput, removeSameTickNotes, functionPrefix, addDebugInfo, useRandomActionOptimization, playConditon, customInstruments } from "../../lib/nbs_to_htsl"
+import { loadNBSFile, convertNBStoHTSL, type NBSSong, type HTSLOutput, removeSameTickNotes, functionPrefix, addDebugInfo, useRandomActionOptimization, stuffActionsInsideConditional, markConditionalsSequentially, playConditon, customInstruments } from "../../lib/nbs_to_htsl"
 
 let filename = $state('No file selected');
 let nbsFile: string | ArrayBuffer | null = $state(null);
@@ -169,6 +169,22 @@ function selectSong(e: Event) {
   <input type="checkbox" class="checkbox" bind:checked={$useRandomActionOptimization} />
   Use Random Action Optimization
   <div class="tooltip" data-tip="May slightly decrease function usage by using random actions, but requires longer import times and may slighly impact action performance.">
+    <Icon icon="mdi:help-circle-outline" class="h-5 w-5 ml-2" />
+  </div>
+</label>
+
+<label class="label">
+  <input type="checkbox" class="checkbox" bind:checked={$markConditionalsSequentially} />
+  Mark conditionals sequentially
+  <div class="tooltip" data-tip="Each * symbol in the condition you specify will be replaced by a number representing the conditional, might be helpful with some pausing mechanics.">
+    <Icon icon="mdi:help-circle-outline" class="h-5 w-5 ml-2" />
+  </div>
+</label>
+
+<label class="label">
+  <input type="checkbox" class="checkbox" bind:checked={$stuffActionsInsideConditional} />
+  Stuff actions inside conditionals
+  <div class="tooltip" data-tip="Stuffs actions inside conditionals, might be helpful with some pausing mechanics.">
     <Icon icon="mdi:help-circle-outline" class="h-5 w-5 ml-2" />
   </div>
 </label>
